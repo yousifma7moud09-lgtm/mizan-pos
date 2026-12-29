@@ -115,9 +115,10 @@ h1,h2,h3,h4{margin:0; font-weight:800; letter-spacing:-.2px}
 .pos-main{min-width:0}
 .rep-grid{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px; align-items:start}
 .set-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start}
-.seg{display:inline-flex; background:#e6ebf3; border:1px solid #dbe2ec; border-radius:12px; padding:4px; gap:2px}
-.seg button{padding:8px 14px; border-radius:9px; font-size:13.5px; font-weight:600; color:#475569}
+.seg{display:inline-flex; background:#e6ebf3; border:1px solid #dbe2ec; border-radius:12px; padding:4px; gap:2px; max-width:100%; overflow-x:auto; scrollbar-width:none}
+.seg button{padding:8px 14px; border-radius:9px; font-size:13.5px; font-weight:600; color:#475569; white-space:nowrap; flex:0 0 auto}
 .seg button.on{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg::-webkit-scrollbar{display:none}
 .chips{display:flex; flex-wrap:wrap; gap:8px; padding:4px 2px 12px}
 .chip{padding:9px 15px; border-radius:999px; background:#fff; border:1.5px solid var(--line); font-weight:600; font-size:13.5px; color:#475569; white-space:nowrap}
 .chip.on{background:var(--navy); border-color:var(--navy); color:#fff}
@@ -4298,6 +4299,27 @@ function seedDB() {
  }
 ];
 
+  // --- وحدات الشراء/التخزين، حد الـPAR، ومخزون المخزن الرئيسي ---
+  const packOf = (u) => (u === 'كجم' ? 5 : u === 'لتر' ? 12 : 24);
+  invItems.forEach(i => {
+    i.par = Math.round(i.min * 2.5 * 10) / 10;
+    i.central = Math.round(i.stock * 0.6 * 10) / 10;
+    i.purchaseUnit = i.unit === 'كجم' ? 'كرتونة ٥ كجم' : i.unit === 'لتر' ? 'كرتونة ١٢ لتر' : 'كرتونة ٢٤';
+    i.packSize = packOf(i.unit);
+  });
+
+  const warehouses = [
+    { id: 'w1', name: 'المخزن الرئيسي' },
+    { id: 'w2', name: 'فرع سموحة' }
+  ];
+
+  const purchaseOrders = [
+    { id: 'po1', no: 'PO-201', supplierId: 'sup1', date: todayKey(), expected: todayKey(), status: 'sent', total: 6400, createdAt: m(300),
+      lines: [{ itemId: 'm1', qty: 10, cost: 320 }, { itemId: 'm2', qty: 10, cost: 180 }, { itemId: 'm14', qty: 2, cost: 380 }] }
+  ];
+
+  const stocktakes = [];
+
   return {
     settings: { restaurant: 'مطعم ع الفحم', branch: 'فرع سموحة', vat: 14, service: 12, currency: 'ج.م', phone: '17264' },
     users: [
@@ -4307,7 +4329,7 @@ function seedDB() {
       { id: 'u4', name: 'شاشة المطبخ', role: 'kitchen', pin: '4567' }
     ],
     categories, mods, products, tables, orders, sections, reservations,
-    invItems, suppliers, recipes, purchases, movements,
+    invItems, suppliers, recipes, purchases, movements, warehouses, purchaseOrders, stocktakes,
     employees, attendance,
     settingsRes: { duration: 90, openFrom: '12:00', openTo: '23:30' },
     settingsAtt: { grace: 10, workHours: 8 },
@@ -4319,7 +4341,7 @@ function seedDB() {
 
 function migrate(db) {
   const seed = seedDB();
-  ['orders', 'sections', 'reservations', 'invItems', 'suppliers', 'purchases', 'movements', 'tables', 'recipes', 'employees', 'attendance'].forEach(k => {
+  ['orders', 'sections', 'reservations', 'invItems', 'suppliers', 'purchases', 'movements', 'tables', 'recipes', 'employees', 'attendance', 'warehouses', 'purchaseOrders', 'stocktakes'].forEach(k => {
     if (!Array.isArray(db[k])) db[k] = seed[k];
   });
   if (!db.recipes || Array.isArray(db.recipes)) db.recipes = seed.recipes;
@@ -4328,6 +4350,12 @@ function migrate(db) {
   });
   if (!db.settings || !db.settings.restaurant) db.settings = seed.settings;
   if (!db.counter) db.counter = seed.counter;
+  (db.invItems || []).forEach(i => {
+    if (i.par == null) i.par = Math.round((i.min || 0) * 2.5 * 10) / 10;
+    if (i.central == null) i.central = Math.round((i.stock || 0) * 0.6 * 10) / 10;
+    if (!i.purchaseUnit) i.purchaseUnit = 'كرتونة';
+    if (!i.packSize) i.packSize = 1;
+  });
   if (!db.settingsRes) db.settingsRes = seed.settingsRes;
   if (!db.settingsAtt) db.settingsAtt = seed.settingsAtt;
   if (!db.version) db.version = 2;
@@ -5855,6 +5883,380 @@ Object.assign(ACT, {
     closeSheet();
     toast('الوصفة اتحفظت');
     render();
+  }
+});
+
+/* ===== inv2.js ===== */
+/* ميزان — المخزون (نسخة شوب برين): وحدات، PAR، تحويل، أوامر شراء، فروق جرد */
+
+const PO_STATUS = { draft: 'مسودة', sent: 'مرسل للمورد', received: 'تم الاستلام', cancelled: 'ملغي' };
+const MOVE_LABEL2 = { purchase: 'شراء', sale: 'بيع', waste: 'هالك', adjust: 'جرد', transfer: 'تحويل', count: 'جرد' };
+
+function itemState(i) {
+  if (i.stock <= i.min) return { key: 'low', label: 'تحت الحد' };
+  if (i.par && i.stock < i.par) return { key: 'par', label: 'تحت PAR' };
+  return { key: 'ok', label: 'متاح' };
+}
+
+function viewInventory() {
+  const tab = state.invTab || 'items';
+  const st = invStats();
+  const lowCount = DB.invItems.filter(i => i.stock <= i.min).length;
+  const parCount = DB.invItems.filter(i => i.stock > i.min && i.par && i.stock < i.par).length;
+  const openPO = DB.purchaseOrders.filter(p => p.status !== 'received' && p.status !== 'cancelled').length;
+  const tabs = [['items', 'المواد'], ['po', 'أوامر الشراء'], ['invoices', 'الفواتير'], ['suppliers', 'الموردين'], ['recipes', 'الوصفات'], ['count', 'الجرد'], ['moves', 'الحركات']];
+
+  let body = '';
+  const narrow = window.innerWidth <= 700;
+
+  if (tab === 'items' && narrow) {
+    body = `<div class="card pad"><div style="display:grid;gap:10px">
+      ${DB.invItems.map(i => {
+        const s2 = itemState(i);
+        return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14.5px">${esc(i.name)}</b>
+            <span class="tag ${s2.key === 'low' ? 'st-cancelled' : s2.key === 'par' ? 'st-new' : 'st-ready'}">${s2.label}</span>
+            <span class="num" style="margin-inline-start:auto;font-weight:800">${fmtQty(i.stock)} ${esc(i.unit)}</span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:3px">PAR ${fmtQty(i.par)} · حد أدنى ${fmtQty(i.min)} · المخزن الرئيسي ${fmtQty(i.central)} ${esc(i.unit)}</div>
+          <div style="font-size:12px;color:#64748b">شراء: ${esc(i.purchaseUnit)} = ${fmtQty(i.packSize)} ${esc(i.unit)} · سعر الوحدة ${money(i.cost)}</div>
+          <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" data-act="buyItem" data-id="${i.id}">شراء</button>
+            <button class="btn btn-sm btn-ghost" data-act="transferItem" data-id="${i.id}">تحويل</button>
+            <button class="btn btn-sm btn-ghost" data-act="wasteItem" data-id="${i.id}">هالك</button>
+            <button class="btn btn-sm btn-ghost" data-act="adjustItem" data-id="${i.id}">تسوية</button>
+            <button class="btn btn-sm btn-ghost" data-act="editItem" data-id="${i.id}">تعديل</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div></div>`;
+  } else if (tab === 'items') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>المادة</th><th>المخزون</th><th>PAR</th><th>الحد الأدنى</th><th>وحدة الشراء</th><th>سعر الوحدة</th><th>القيمة</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+        ${DB.invItems.map(i => {
+          const s2 = itemState(i);
+          return `<tr>
+            <td><b>${esc(i.name)}</b><div style="font-size:11px;color:#94a3b8">${esc(i.unit)} · رئيسي ${fmtQty(i.central)}</div></td>
+            <td class="num"><b>${fmtQty(i.stock)}</b></td>
+            <td class="num">${fmtQty(i.par)}</td>
+            <td class="num">${fmtQty(i.min)}</td>
+            <td style="font-size:12px">${esc(i.purchaseUnit)}</td>
+            <td class="num">${money(i.cost)}</td>
+            <td class="num">${money(i.stock * i.cost)}</td>
+            <td><span class="tag ${s2.key === 'low' ? 'st-cancelled' : s2.key === 'par' ? 'st-new' : 'st-ready'}">${s2.label}</span></td>
+            <td style="text-align:left;white-space:nowrap">
+              <button class="btn btn-sm btn-primary" data-act="buyItem" data-id="${i.id}">شراء</button>
+              <button class="btn btn-sm btn-ghost" data-act="transferItem" data-id="${i.id}">تحويل</button>
+              <button class="btn btn-sm btn-ghost" data-act="wasteItem" data-id="${i.id}">هالك</button>
+              <button class="btn btn-sm btn-ghost" data-act="adjustItem" data-id="${i.id}">تسوية</button>
+              <button class="btn btn-sm btn-ghost" data-act="editItem" data-id="${i.id}">تعديل</button>
+            </td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'po') {
+    body = `<div class="card pad" style="padding:0">
+      ${DB.purchaseOrders.slice().sort((a, b) => b.createdAt - a.createdAt).map(p => {
+        const sup = DB.suppliers.find(s => s.id === p.supplierId);
+        return `<div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div><b class="num">${esc(p.no)}</b><div style="font-size:12px;color:#64748b">${esc(sup ? sup.name : '—')} · ${p.lines.length} مادة</div></div>
+          <span class="tag ${p.status === 'received' ? 'st-ready' : p.status === 'sent' ? 'st-new' : 'st-served'}">${PO_STATUS[p.status]}</span>
+          <b class="num" style="margin-inline-start:auto">${money(p.total)}</b>
+          ${p.status !== 'received' && p.status !== 'cancelled' ? `<button class="btn btn-sm btn-primary" data-act="receivePO" data-id="${p.id}">استلام</button>` : ''}
+        </div>`;
+      }).join('') || '<div class="empty" style="padding:26px">مفيش أوامر شراء</div>'}
+    </div>`;
+  } else if (tab === 'invoices') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>التاريخ</th><th>المواد</th><th>الإجمالي</th></tr></thead>
+        <tbody>
+        ${DB.purchases.slice().sort((a, b) => b.createdAt - a.createdAt).map(p => {
+          const sup = DB.suppliers.find(s => s.id === p.supplierId);
+          return `<tr><td><b class="num">${esc(p.no)}</b></td><td>${esc(sup ? sup.name : '—')}</td>
+            <td class="num">${esc(p.date)}</td><td class="num">${p.lines.length} مادة</td><td class="num"><b>${money(p.total)}</b></td></tr>`;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">مفيش فواتير</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'suppliers') {
+    body = `<div class="card pad"><div style="display:grid;gap:10px">
+      ${DB.suppliers.map(s => {
+        const total = DB.purchases.filter(p => p.supplierId === s.id).reduce((a, p) => a + p.total, 0);
+        return `<div style="display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:8px 0">
+          <div style="flex:1"><b>${esc(s.name)}</b><div style="font-size:12px;color:#64748b">${esc(s.phone)}</div></div>
+          <span class="tag">${money(total)} مشتريات</span>
+          <button class="btn btn-sm btn-danger" data-act="delSupplier" data-id="${s.id}">حذف</button>
+        </div>`;
+      }).join('')}
+    </div><button class="btn btn-ghost" style="margin-top:12px" data-act="addSupplier">+ مورد جديد</button></div>`;
+  } else if (tab === 'recipes' && narrow) {
+    body = `<div class="card pad"><div style="display:grid;gap:10px">
+      ${DB.products.map(p => {
+        const rec = (DB.recipes || {})[p.id] || [];
+        const recCost = rec.reduce((s, r) => { const it = DB.invItems.find(x => x.id === r.itemId); return s + (it ? it.cost * r.qty : 0); }, 0);
+        const cost = recCost || p.cost || 0;
+        const price = p.sizes && p.sizes.length ? p.sizes[0].price : p.price;
+        const margin = price ? Math.round((price - cost) / price * 100) : 0;
+        return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14px">${esc(p.name)}</b>
+            <span class="tag ${margin >= 60 ? 'st-ready' : margin >= 35 ? 'st-new' : 'st-cancelled'}" style="margin-inline-start:auto">${cost ? margin + '%' : '—'}</span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px">تكلفة ${money(cost)} · بيع ${money(price)}</div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:3px">${rec.length ? esc(rec.map(r => itemName(r.itemId) + ' ' + fmtQty(r.qty)).join(' · ')) : 'بدون وصفة'}</div>
+          <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-act="editRecipe" data-id="${p.id}">تعديل الوصفة</button>
+        </div>`;
+      }).join('')}
+    </div></div>`;
+  } else if (tab === 'recipes') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الصنف</th><th>المكوّنات</th><th>التكلفة</th><th>البيع</th><th>الهامش</th><th></th></tr></thead>
+        <tbody>
+        ${DB.products.map(p => {
+          const rec = (DB.recipes || {})[p.id] || [];
+          const recCost = rec.reduce((s, r) => { const it = DB.invItems.find(x => x.id === r.itemId); return s + (it ? it.cost * r.qty : 0); }, 0);
+          const cost = recCost || p.cost || 0;
+          const price = p.sizes && p.sizes.length ? p.sizes[0].price : p.price;
+          const margin = price ? Math.round((price - cost) / price * 100) : 0;
+          return `<tr>
+            <td><b>${esc(p.name)}</b></td>
+            <td class="num" style="font-size:12px">${rec.length ? esc(rec.map(r => itemName(r.itemId) + ' ' + fmtQty(r.qty)).join(' · ')) : '—'}</td>
+            <td class="num">${money(cost)}</td>
+            <td class="num">${money(price)}</td>
+            <td class="num"><span class="tag ${margin >= 60 ? 'st-ready' : margin >= 35 ? 'st-new' : 'st-cancelled'}">${cost ? margin + '%' : '—'}</span></td>
+            <td style="text-align:left"><button class="btn btn-sm btn-ghost" data-act="editRecipe" data-id="${p.id}">تعديل</button></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'count') {
+    const open = DB.stocktakes.find(s => s.status === 'open');
+    const closed = DB.stocktakes.filter(s => s.status === 'closed');
+    if (open) {
+      body = `<div class="card pad">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <b>جرد ${esc(open.no)}</b><span class="tag st-new">مفتوح</span>
+          <span style="font-size:12.5px;color:#64748b">${esc(open.date)} · اكتب الكمية الفعلية اللي عدّيتها</span>
+        </div>
+        <div style="display:grid;gap:8px">
+          ${open.lines.map((l, ix) => {
+            const it = DB.invItems.find(x => x.id === l.itemId) || { name: '—', unit: '' };
+            return `<div style="display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0">
+              <span style="flex:1;font-size:13.5px">${esc(it.name)} <small style="color:#94a3b8">النظام: ${fmtQty(l.system)} ${esc(it.unit)}</small></span>
+              <input data-cnt="${ix}" inputmode="decimal" value="${l.counted != null ? l.counted : ''}" placeholder="الفعلي" style="width:90px;padding:8px;border:1.5px solid var(--line);border-radius:10px">
+            </div>`;
+          }).join('')}
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" data-act="closeCount">قفل الجرد وتحديث المخزون</button>
+      </div>`;
+    } else {
+      body = `<div class="card pad">
+        <p style="font-size:13.5px;color:#64748b;margin:0 0 12px">الجرد بياخد صورة من رصيد النظام، تقعد تعدّ الفعلي، وبعد القفل المخزون بيتظبط على الفعلي وبيتسجل الفرق.</p>
+        <button class="btn btn-primary" data-act="newCount">بدء جرد جديد</button>
+      </div>`;
+    }
+    if (closed.length) {
+      body += `<div class="card pad" style="margin-top:14px">
+        <h3 style="font-size:15.5px;margin-bottom:10px">فروق الجرد</h3>
+        ${closed.map(s => {
+          const diffVal = s.lines.reduce((a, l) => {
+            const it = DB.invItems.find(x => x.id === l.itemId);
+            return a + ((l.counted || 0) - l.system) * (it ? it.cost : 0);
+          }, 0);
+          const shortLines = s.lines.filter(l => (l.counted || 0) !== l.system);
+          return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <b class="num">${esc(s.no)}</b><span class="tag st-served">مقفول</span>
+              <span style="font-size:12px;color:#64748b">${esc(s.date)} · ${s.user || ''}</span>
+              <span class="num" style="margin-inline-start:auto;font-weight:800;color:${diffVal < 0 ? '#b91c1c' : '#047857'}">${diffVal < 0 ? '' : '+'}${money(diffVal)}</span>
+            </div>
+            <div style="font-size:12px;color:#64748b;margin-top:6px">${shortLines.length ? shortLines.map(l => esc(itemName(l.itemId)) + ': ' + fmtQty((l.counted || 0) - l.system) + ' ' + itemUnit(l.itemId)).join(' · ') : 'مفيش فروق'}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+  } else {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الوقت</th><th>الحركة</th><th>المادة</th><th>الكمية</th><th>المرجع</th></tr></thead>
+        <tbody>
+        ${DB.movements.slice(0, 80).map(mv => `<tr>
+          <td class="num">${timeStr(mv.at)}</td>
+          <td><span class="tag ${mv.type === 'purchase' ? 'st-ready' : mv.type === 'sale' ? 'st-new' : mv.type === 'waste' ? 'st-cancelled' : 'st-served'}">${MOVE_LABEL2[mv.type] || mv.type}</span></td>
+          <td>${esc(itemName(mv.itemId))}</td>
+          <td class="num" style="color:${mv.qty > 0 ? '#047857' : '#b91c1c'}"><b>${mv.qty > 0 ? '+' : ''}${fmtQty(mv.qty)}</b> ${esc(itemUnit(mv.itemId))}</td>
+          <td style="font-size:12.5px;color:#64748b">${esc(mv.ref || '')}</td>
+        </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">مفيش حركات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  return `
+  <div class="topbar">
+    <div><h2>المخزون</h2><div class="sub">${DB.invItems.length} مادة · ${DB.suppliers.length} مورد · ${openPO} أمر شراء مفتوح</div></div>
+    <div class="right">
+      <div class="seg">${tabs.map(([k, v]) => `<button class="${tab === k ? 'on' : ''}" data-act="invTab" data-t="${k}">${v}</button>`).join('')}</div>
+      ${tab === 'items' ? `<button class="btn btn-primary" data-act="editItem" data-id="">+ مادة</button>` : ''}
+      ${tab === 'po' ? `<button class="btn btn-primary" data-act="newPO">+ أمر شراء</button>` : ''}
+      ${tab === 'invoices' ? `<button class="btn btn-primary" data-act="newPurchase">+ فاتورة شراء</button>` : ''}
+    </div>
+  </div>
+  <div class="stats" style="margin-bottom:14px">
+    <div class="stat hl"><div class="lab">📦 قيمة المخزون</div><div class="val num">${money(st.value)}</div></div>
+    <div class="stat"><div class="lab">⚠️ تحت الحد / تحت PAR</div><div class="val num">${lowCount} / ${parCount}</div></div>
+    <div class="stat"><div class="lab">🧾 مشتريات الشهر</div><div class="val num">${money(st.monthPurch)}</div></div>
+    <div class="stat"><div class="lab">🔁 حركات مسجلة</div><div class="val num">${DB.movements.length}</div></div>
+  </div>
+  ${body}`;
+}
+
+/* ---------- transfer ---------- */
+function openTransfer(itemId) {
+  const it = DB.invItems.find(x => x.id === itemId);
+  openSheet(`
+    <div class="sheet-head"><h3>تحويل — ${esc(it.name)}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hint">المخزن الرئيسي: <b>${fmtQty(it.central)} ${esc(it.unit)}</b> · الفرع: <b>${fmtQty(it.stock)} ${esc(it.unit)}</b></div>
+      <div class="field"><label>من</label>
+        <select id="trFrom">${DB.warehouses.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>إلى</label>
+        <select id="trTo">${DB.warehouses.map(w => `<option value="${w.id}" ${w.id === 'w2' ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>الكمية (${esc(it.unit)})</label><input id="trQty" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveTransfer" data-id="${it.id}">تحويل</button></div>`);
+}
+
+/* ---------- purchase order ---------- */
+function openPO() {
+  state.tmp = { po: { supplierId: (DB.suppliers[0] || {}).id, no: 'PO-' + Math.floor(200 + Math.random() * 700), expected: todayKey(), lines: [{ itemId: (DB.invItems[0] || {}).id, qty: 1, cost: (DB.invItems[0] || {}).cost || 0 }] } };
+  renderPO();
+}
+
+function collectPO() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const p = state.tmp.po;
+  if (document.getElementById('poNo')) { p.no = g('poNo').trim(); p.expected = g('poDate'); p.supplierId = g('poSup'); }
+  document.querySelectorAll('[data-pol]').forEach(el => {
+    const i = +el.dataset.i, f = el.dataset.pol;
+    if (!p.lines[i]) return;
+    p.lines[i][f] = f === 'itemId' ? el.value : Number(el.value) || 0;
+  });
+}
+
+function poTotal(p) { return p.lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.cost) || 0), 0); }
+
+function renderPO() {
+  const p = state.tmp.po;
+  openSheet(`
+    <div class="sheet-head"><h3>أمر شراء جديد</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>المورد</label>
+          <select id="poSup">${DB.suppliers.map(s => `<option value="${s.id}" ${p.supplierId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>رقم الأمر</label><input id="poNo" value="${esc(p.no)}"></div>
+      </div>
+      <div class="field"><label>تاريخ التوريد المتوقع</label><input id="poDate" type="date" value="${p.expected}"></div>
+      <div class="field">
+        <label>المواد</label>
+        <div style="display:grid;gap:8px">
+          ${p.lines.map((l, i) => `<div style="display:flex;gap:6px;align-items:center">
+            <select data-pol="itemId" data-i="${i}" style="flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+              ${DB.invItems.map(it => `<option value="${it.id}" ${l.itemId === it.id ? 'selected' : ''}>${esc(it.name)}</option>`).join('')}
+            </select>
+            <input data-pol="qty" data-i="${i}" inputmode="decimal" value="${l.qty}" placeholder="كمية" style="width:70px;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+            <input data-pol="cost" data-i="${i}" inputmode="decimal" value="${l.cost}" placeholder="سعر" style="width:76px;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+            <button class="btn btn-sm btn-danger" data-act="delPOLine" data-i="${i}">✕</button>
+          </div>`).join('')}
+        </div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-act="addPOLine">+ مادة</button>
+      </div>
+      <div style="background:#0b1220;color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between">
+        <span>إجمالي الأمر</span><b class="num" style="font-size:18px">${money(poTotal(p))}</b>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="savePO">إرسال للمورد</button></div>`);
+}
+
+Object.assign(ACT, {
+  transferItem(d) { openTransfer(d.id); },
+  saveTransfer(d) {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const it = DB.invItems.find(x => x.id === d.id);
+    const from = g('trFrom'), to = g('trTo');
+    const qty = Number(g('trQty'));
+    if (!qty || qty <= 0) { toast('اكتب كمية صحيحة'); return; }
+    if (from === to) { toast('اختار مخزنين مختلفين'); return; }
+    const avail = from === 'w1' ? it.central : it.stock;
+    if (qty > avail) { toast('الكمية أكبر من المتاح في ' + (from === 'w1' ? 'المخزن الرئيسي' : 'الفرع')); return; }
+    if (from === 'w1') { it.central = Math.round((it.central - qty) * 1000) / 1000; it.stock = Math.round((it.stock + qty) * 1000) / 1000; }
+    else { it.central = Math.round((it.central + qty) * 1000) / 1000; it.stock = Math.round((it.stock - qty) * 1000) / 1000; }
+    addMovement(it.id, qty, 'transfer', (from === 'w1' ? 'من المخزن' : 'من الفرع') + ' → ' + (to === 'w1' ? 'المخزن' : 'الفرع'));
+    persist(); closeSheet(); toast('تم التحويل'); render();
+  },
+  newPO() { openPO(); },
+  addPOLine() { collectPO(); state.tmp.po.lines.push({ itemId: DB.invItems[0].id, qty: 1, cost: DB.invItems[0].cost }); renderPO(); },
+  delPOLine(d) { collectPO(); if (state.tmp.po.lines.length <= 1) { toast('لازم مادة واحدة'); return; } state.tmp.po.lines.splice(+d.i, 1); renderPO(); },
+  savePO() {
+    collectPO();
+    const p = state.tmp.po;
+    const total = poTotal(p);
+    if (!total) { toast('الأمر فاضي'); return; }
+    DB.purchaseOrders.push({ id: uid('po'), no: p.no, supplierId: p.supplierId, date: todayKey(), expected: p.expected, status: 'sent', lines: p.lines, total, createdAt: Date.now() });
+    persist(); closeSheet(); toast('أمر الشراء اتبعت للمورد'); render();
+  },
+  receivePO(d) {
+    const p = DB.purchaseOrders.find(x => x.id === d.id);
+    if (!p) return;
+    p.lines.forEach(l => {
+      const it = DB.invItems.find(x => x.id === l.itemId);
+      if (!it) return;
+      it.central = Math.round((it.central + (Number(l.qty) || 0)) * 1000) / 1000;
+      if (Number(l.cost)) it.cost = Number(l.cost);
+      addMovement(it.id, Number(l.qty) || 0, 'purchase', p.no);
+    });
+    p.status = 'received';
+    DB.purchases.push({ id: uid('pur'), no: p.no, supplierId: p.supplierId, date: todayKey(), tax: 0, extra: 0, lines: p.lines, total: p.total, createdAt: Date.now() });
+    persist(); toast('تم استلام الأمر وتحديث المخزن الرئيسي'); render();
+  },
+  newCount() {
+    DB.stocktakes.push({
+      id: uid('st'), no: 'ST-' + Math.floor(100 + Math.random() * 900), date: todayKey(), status: 'open',
+      lines: DB.invItems.map(i => ({ itemId: i.id, system: i.stock, counted: null })), user: state.user.name
+    });
+    state.invTab = 'count';
+    persist(); toast('بدأ الجرد — اكتب الكميات الفعلية'); render();
+  },
+  closeCount() {
+    const st = DB.stocktakes.find(s => s.status === 'open');
+    if (!st) return;
+    document.querySelectorAll('[data-cnt]').forEach(el => {
+      const i = +el.dataset.cnt;
+      const v = el.value.trim();
+      st.lines[i].counted = v === '' ? st.lines[i].system : Number(v);
+    });
+    st.lines.forEach(l => {
+      const it = DB.invItems.find(x => x.id === l.itemId);
+      if (!it) return;
+      const counted = l.counted == null ? l.system : l.counted;
+      const diff = Math.round((counted - it.stock) * 1000) / 1000;
+      it.stock = counted;
+      if (diff) addMovement(it.id, diff, 'count', 'جرد ' + st.no);
+    });
+    st.status = 'closed';
+    st.closedAt = Date.now();
+    persist(); toast('اتقفل الجرد والمخزون اتظبط'); render();
   }
 });
 
