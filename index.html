@@ -1,0 +1,2670 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>ميزان — نظام كاشير وإدارة مطاعم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --brand:#4f46e5; --brand-2:#4338ca; --brand-soft:#eef2ff;
+  --accent:#f59e0b; --ok:#059669; --ok-soft:#ecfdf5; --danger:#dc2626; --danger-soft:#fef2f2;
+  --navy:#0b1220; --navy-2:#111c33;
+  --r:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  --shadow-lg:0 24px 60px rgba(15,23,42,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; background:none; color:inherit}
+input,select,textarea{font-family:inherit; font-size:inherit; color:inherit}
+h1,h2,h3,h4{margin:0; font-weight:800; letter-spacing:-.2px}
+.num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+.hidden{display:none !important}
+
+/* ---------- login ---------- */
+.login{min-height:100vh; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); background:var(--navy); overflow:hidden}
+.login-art{
+  position:relative; padding:48px; display:flex; flex-direction:column; justify-content:space-between;
+  color:#e6ecff; overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 90% -10%, rgba(79,70,229,.55), transparent 60%),
+    radial-gradient(700px 400px at 10% 110%, rgba(245,158,11,.22), transparent 60%),
+    linear-gradient(160deg,#0b1220,#111c33 60%,#0d1526);
+}
+.login-art .glow{position:absolute; inset:auto -120px -160px auto; width:420px; height:420px; border-radius:50%;
+  background:radial-gradient(circle,rgba(79,70,229,.5),transparent 65%); filter:blur(10px)}
+.brandmark{display:flex; align-items:center; gap:12px}
+.brandmark .logo{width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-weight:800; font-size:22px;
+  background:linear-gradient(145deg,#6366f1,#4338ca); color:#fff; box-shadow:0 10px 24px rgba(79,70,229,.45)}
+.brandmark b{font-size:20px; color:#fff}
+.brandmark span{display:block; font-size:12px; color:#93a4c8; font-weight:500}
+.login-art h1{font-size:40px; line-height:1.25; margin:24px 0 12px; color:#fff; max-width:520px}
+.login-art h1 em{font-style:normal; color:#fbbf24}
+.login-art p{color:#9fb0d0; max-width:460px; margin:0; font-size:15px}
+.login-art ul{list-style:none; margin:28px 0 0; padding:0; display:grid; gap:10px; max-width:460px}
+.login-art li{display:flex; gap:10px; align-items:center; color:#c7d3ea; font-size:14px}
+.login-art li i{width:22px; height:22px; border-radius:8px; display:grid; place-items:center; background:rgba(99,102,241,.18); color:#a5b4fc; font-style:normal; font-size:12px}
+.login-panel{background:var(--surface); display:grid; place-items:center; padding:32px}
+.login-card{width:100%; max-width:400px}
+.login-card h2{font-size:26px; margin-bottom:6px}
+.login-card .sub{color:var(--muted); font-size:14px; margin:0 0 22px}
+.acct{display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:var(--r-sm); margin-bottom:10px; background:#fff; text-align:right; transition:.15s}
+.acct:hover{border-color:#c7d2fe; background:#fbfbff}
+.acct.sel{border-color:var(--brand); background:var(--brand-soft); box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.acct .av{width:38px; height:38px; border-radius:12px; background:#f1f5f9; display:grid; place-items:center; font-size:18px}
+.acct b{display:block; font-size:15px}
+.acct small{color:var(--muted); font-size:12px}
+.pinbox{margin-top:18px}
+.pinbox label{font-size:13px; color:var(--muted); display:block; margin-bottom:8px}
+.pinrow{display:flex; gap:10px}
+.pinrow input{flex:1; padding:14px 16px; border:1.5px solid var(--line); border-radius:var(--r-sm); font-size:20px; letter-spacing:8px; text-align:center; background:#fff}
+.pinrow input:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 18px; border-radius:var(--r-sm); font-weight:700; font-size:15px; transition:.15s; border:1.5px solid transparent; white-space:nowrap}
+.btn-primary{background:var(--brand); color:#fff; box-shadow:0 8px 20px rgba(79,70,229,.25)}
+.btn-primary:hover{background:var(--brand-2)}
+.btn-ghost{background:#fff; border-color:var(--line); color:var(--ink)}
+.btn-ghost:hover{background:#f8fafc}
+.btn-soft{background:var(--brand-soft); color:var(--brand-2)}
+.btn-ok{background:var(--ok); color:#fff}
+.btn-danger{background:var(--danger-soft); color:var(--danger)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px; font-size:13px; border-radius:10px}
+.btn-lg{padding:16px 20px; font-size:17px}
+.hint{margin-top:16px; font-size:12px; color:var(--muted); background:#f8fafc; border:1px dashed var(--line); border-radius:12px; padding:10px 12px}
+
+/* ---------- shell ---------- */
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh}
+.side{background:var(--navy); color:#c7d3ea; padding:18px 14px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh}
+.side .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 18px}
+.side .brand .logo{width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:800; color:#fff; background:linear-gradient(145deg,#6366f1,#4338ca)}
+.side .brand b{color:#fff; font-size:17px; display:block; line-height:1.2}
+.side .brand small{font-size:11px; color:#8296bb}
+.navlink{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:12px; color:#c7d3ea; font-weight:500; font-size:14.5px; width:100%; text-align:right}
+.navlink:hover{background:rgba(255,255,255,.06); color:#fff}
+.navlink.on{background:linear-gradient(90deg,rgba(99,102,241,.28),rgba(99,102,241,.10)); color:#fff; font-weight:700}
+.navlink .ic{font-size:17px; width:22px; text-align:center}
+.navlink .pill{margin-inline-start:auto; background:#ef4444; color:#fff; font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px}
+.side .spacer{flex:1}
+.userbox{background:rgba(255,255,255,.05); border-radius:14px; padding:12px; display:flex; align-items:center; gap:10px}
+.userbox .av{width:36px; height:36px; border-radius:11px; background:#1e2b48; display:grid; place-items:center; color:#fff; font-weight:700}
+.userbox b{display:block; color:#fff; font-size:14px}
+.userbox small{color:#8296bb; font-size:11.5px}
+.userbox button{margin-inline-start:auto; color:#94a3b8; font-size:18px}
+
+.main{padding:22px 26px 40px; min-width:0; max-width:100%}
+.topbar{display:flex; align-items:center; gap:14px; margin-bottom:18px; flex-wrap:wrap}
+.topbar h2{font-size:22px}
+.topbar .sub{color:var(--muted); font-size:13px}
+.topbar .right{margin-inline-start:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+.pad{padding:18px}
+
+/* ---------- POS ---------- */
+.pos{display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:18px; align-items:start; min-width:0}
+.pos-main{min-width:0}
+.rep-grid{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px; align-items:start}
+.set-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start}
+.seg{display:inline-flex; background:#e6ebf3; border:1px solid #dbe2ec; border-radius:12px; padding:4px; gap:2px}
+.seg button{padding:8px 14px; border-radius:9px; font-size:13.5px; font-weight:600; color:#475569}
+.seg button.on{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; padding:4px 2px 12px}
+.chip{padding:9px 15px; border-radius:999px; background:#fff; border:1.5px solid var(--line); font-weight:600; font-size:13.5px; color:#475569; white-space:nowrap}
+.chip.on{background:var(--navy); border-color:var(--navy); color:#fff}
+.grid-products{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); gap:12px; min-width:0}
+.pcard{background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:12px; text-align:right; display:flex; flex-direction:column; gap:6px; min-height:118px; transition:.15s; box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.pcard:hover{border-color:#c7d2fe; transform:translateY(-2px); box-shadow:var(--shadow)}
+.pcard .thumb{font-size:22px; width:42px; height:42px; border-radius:12px; display:grid; place-items:center; background:#f8fafc; border:1px solid var(--line)}
+.pcard b{font-size:14px; line-height:1.35; font-weight:700}
+.pcard .price{margin-top:auto; color:var(--brand-2); font-weight:800; font-size:14.5px}
+.pcard .price small{color:var(--muted); font-weight:500; font-size:10.5px; display:block; margin-top:2px}
+.pcard .badge{font-size:10.5px; color:var(--muted)}
+
+.cart{position:sticky; top:18px; display:flex; flex-direction:column; max-height:calc(100vh - 40px)}
+.cart-head{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px}
+.cart-head h3{font-size:16px}
+.cart-head .count{background:var(--brand-soft); color:var(--brand-2); font-size:12px; font-weight:700; border-radius:999px; padding:2px 8px}
+.cart-lines{overflow:auto; padding:8px 12px; flex:1; min-height:80px}
+.cart-line{display:grid; grid-template-columns:1fr auto; gap:6px; padding:10px 4px; border-bottom:1px dashed var(--line)}
+.cart-line:last-child{border-bottom:0}
+.cart-line b{font-size:13.5px; font-weight:700}
+.cart-line .meta{color:var(--muted); font-size:11.5px; margin-top:2px}
+.qty{display:inline-flex; align-items:center; gap:6px; background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:2px}
+.qty button{width:24px; height:24px; border-radius:7px; font-weight:800; color:#475569; display:grid; place-items:center}
+.qty button:hover{background:#e2e8f0}
+.qty span{min-width:18px; text-align:center; font-weight:700; font-size:13px}
+.line-price{font-weight:800; font-size:13.5px; text-align:left}
+.cart-empty{padding:28px 16px; text-align:center; color:var(--muted); font-size:13.5px}
+.cart-empty .em{font-size:28px; display:block; margin-bottom:8px; opacity:.5}
+.totals{padding:12px 16px; border-top:1px solid var(--line); display:grid; gap:6px; font-size:13.5px}
+.totals .row{display:flex; justify-content:space-between; color:#475569}
+.totals .row.big{font-size:19px; font-weight:800; color:var(--ink); padding-top:8px; border-top:1px solid var(--line); margin-top:4px}
+.cart-actions{padding:12px 16px 16px; display:grid; gap:8px; border-top:1px solid var(--line)}
+.cart-actions .two{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+
+/* ---------- orders / kitchen ---------- */
+.grid-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:14px; min-width:0}
+.ocard{padding:14px; display:flex; flex-direction:column; gap:10px}
+.ocard .oh{display:flex; align-items:center; gap:8px}
+.ocard .onum{font-weight:800; font-size:16px}
+.ocard .otime{color:var(--muted); font-size:12px; margin-inline-start:auto}
+.tag{font-size:11.5px; font-weight:700; border-radius:999px; padding:3px 9px; background:#f1f5f9; color:#475569}
+.tag.dinein{background:#eef2ff; color:#4338ca}
+.tag.delivery{background:#fff7ed; color:#c2410c}
+.tag.pickup{background:#ecfeff; color:#0e7490}
+.tag.st-new{background:#eff6ff; color:#1d4ed8}
+.tag.st-preparing{background:#fff7ed; color:#c2410c}
+.tag.st-ready{background:#ecfdf5; color:#047857}
+.tag.st-served{background:#f1f5f9; color:#475569}
+.tag.st-cancelled{background:#fef2f2; color:#b91c1c}
+.olines{display:grid; gap:5px; font-size:13px}
+.olines .li{display:flex; gap:8px}
+.olines .li .q{color:var(--brand-2); font-weight:800; min-width:18px}
+.olines .li .mm{color:var(--muted); font-size:11.5px}
+.ofoot{display:flex; align-items:center; gap:8px; border-top:1px dashed var(--line); padding-top:10px; margin-top:auto}
+.ofoot .tot{margin-inline-start:auto; font-weight:800}
+.ofoot .tot small{color:var(--muted); font-weight:500; font-size:11px}
+.kds{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px}
+.kcard{background:#fff; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow)}
+.kcard .kh{padding:12px 14px; display:flex; align-items:center; gap:8px; background:#0b1220; color:#fff}
+.kcard.preparing .kh{background:#7c2d12}
+.kcard .kh .n{font-weight:800; font-size:18px}
+.kcard .kh .timer{margin-inline-start:auto; font-size:12px; background:rgba(255,255,255,.14); padding:3px 8px; border-radius:999px}
+.kcard .kb{padding:12px 14px; display:grid; gap:7px; flex:1}
+.kcard .kl{display:flex; gap:8px; font-size:14.5px; font-weight:600; align-items:flex-start}
+.kcard .kl .q{background:#f1f5f9; border-radius:8px; padding:0 7px; font-weight:800; color:var(--brand-2)}
+.kcard .kl.done{opacity:.42; text-decoration:line-through}
+.kcard .kf{padding:10px 12px; border-top:1px solid var(--line); display:flex; gap:8px}
+.empty{padding:48px 20px; text-align:center; color:var(--muted)}
+.empty .em{font-size:34px; display:block; margin-bottom:10px; opacity:.45}
+
+/* ---------- tables / menu / reports ---------- */
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px}
+.stat{padding:16px; background:#fff; border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+.stat .lab{color:var(--muted); font-size:12.5px; display:flex; align-items:center; gap:6px}
+.stat .val{font-size:26px; font-weight:800; margin-top:6px; letter-spacing:-.5px}
+.stat .val small{font-size:13px; color:var(--muted); font-weight:600}
+.stat.hl{background:linear-gradient(160deg,#111c33,#0b1220); border-color:#0b1220}
+.stat.hl .lab{color:#93a4c8}
+.stat.hl .val{color:#fff}
+.stat.hl .val small{color:#93a4c8}
+.table{width:100%; border-collapse:collapse; font-size:13.5px}
+.table th{text-align:right; color:var(--muted); font-weight:600; font-size:12px; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.table td{padding:11px 12px; border-bottom:1px solid #f1f5f9; vertical-align:middle}
+.table td.num{white-space:nowrap}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr:hover{background:#fafbff}
+.bar{height:8px; border-radius:999px; background:#eef2f7; overflow:hidden}
+.bar i{display:block; height:100%; background:linear-gradient(90deg,#6366f1,#4338ca); border-radius:999px}
+.tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px}
+.tile{padding:12px; border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; text-align:center}
+.tile .tname{font-size:13px; font-weight:700}
+.tile .tmeta{font-size:11.5px; color:var(--muted)}
+.tile.busy{border-color:#fcd34d; background:#fffbeb}
+.tile.resv{border-color:#c7d2fe; background:#eef2ff}
+
+/* ---------- modal / sheet ---------- */
+.sheet-bg{position:fixed; inset:0; background:rgba(15,23,42,.5); display:grid; place-items:center; padding:18px; z-index:60; backdrop-filter:blur(3px)}
+.sheet{background:#fff; border-radius:20px; width:100%; max-width:520px; max-height:90vh; display:flex; flex-direction:column; box-shadow:var(--shadow-lg); animation:pop .16s ease-out}
+@keyframes pop{from{transform:translateY(8px) scale(.99); opacity:.7}to{transform:none; opacity:1}}
+.sheet-head{padding:16px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px}
+.sheet-head h3{font-size:17px}
+.sheet-head .x{margin-inline-start:auto; width:34px; height:34px; border-radius:10px; background:#f1f5f9; display:grid; place-items:center; font-size:17px; color:#475569}
+.sheet-body{padding:16px 18px; overflow:auto; display:grid; gap:16px}
+.sheet-foot{padding:14px 18px; border-top:1px solid var(--line); display:flex; gap:10px}
+.sheet-foot .btn{flex:1}
+.field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:6px; font-weight:600}
+.field input,.field select,.field textarea{width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:11px; background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.mgroup{border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+.mgroup .mh{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.mgroup .mh b{font-size:13.5px}
+.mgroup .mh .req{font-size:10.5px; background:#eef2ff; color:#4338ca; border-radius:999px; padding:2px 7px; font-weight:700}
+.opt{display:flex; align-items:center; gap:9px; padding:8px 4px; border-bottom:1px dashed #f1f5f9; font-size:13.5px}
+.opt:last-child{border-bottom:0}
+.opt input{width:18px; height:18px; accent-color:var(--brand)}
+.opt .op{margin-inline-start:auto; color:var(--muted); font-size:12.5px; font-weight:700}
+.size-opt{display:flex; gap:8px; flex-wrap:wrap}
+.size-opt button{padding:10px 16px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-weight:700; font-size:13.5px}
+.size-opt button.on{border-color:var(--brand); background:var(--brand-soft); color:var(--brand-2)}
+
+/* receipt */
+.receipt{font-family:'Tajawal',monospace; width:100%; max-width:340px; margin:0 auto; color:#000; font-size:13px}
+.receipt .rh{text-align:center; border-bottom:1.5px dashed #000; padding-bottom:10px; margin-bottom:10px}
+.receipt .rh b{font-size:17px; display:block}
+.receipt .rh span{font-size:11.5px}
+.receipt .rrow{display:flex; justify-content:space-between; padding:2px 0}
+.receipt .ritem{padding:4px 0; border-bottom:1px dotted #bbb}
+.receipt .ritem .n{font-weight:700}
+.receipt .ritem .d{font-size:11px; color:#333}
+.receipt .rtot{display:flex; justify-content:space-between; font-weight:800; font-size:15px; border-top:1.5px dashed #000; margin-top:8px; padding-top:8px}
+.receipt .rf{text-align:center; font-size:11px; margin-top:12px; color:#333}
+
+/* toast */
+.toast{position:fixed; inset-inline:0; bottom:26px; margin:auto; width:max-content; max-width:90vw; background:#0b1220; color:#fff; padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:600; opacity:0; transform:translateY(10px); transition:.2s; z-index:99; pointer-events:none}
+.toast.show{opacity:1; transform:none}
+
+/* mobile cart bar */
+.mobile-cart{display:none}
+
+@media (max-width:1080px){
+  .pos{grid-template-columns:minmax(0,1fr)}
+  .cart{position:fixed; inset:auto 0 0 0; max-height:82vh; border-radius:20px 20px 0 0; transform:translateY(102%); transition:transform .22s ease; z-index:55; box-shadow:0 -20px 50px rgba(15,23,42,.25); max-width:none}
+  .cart.open{transform:none}
+  .mobile-cart{display:flex; position:fixed; inset-inline:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:54; background:var(--brand); color:#fff; border-radius:16px; padding:13px 16px; align-items:center; gap:10px; box-shadow:0 14px 30px rgba(79,70,229,.4); font-weight:700}
+  .mobile-cart .tot{margin-inline-start:auto; font-size:16px}
+  .mobile-cart .cnt{background:rgba(255,255,255,.2); border-radius:999px; padding:2px 9px; font-size:12.5px}
+  .main{padding:16px 14px 110px}
+}
+@media (max-width:900px){
+  .login{grid-template-columns:1fr}
+  .login-art{display:none}
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed; inset:auto 0 0 0; height:auto; flex-direction:row; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); gap:2px; z-index:50; border-top:1px solid rgba(255,255,255,.08); overflow-x:auto}
+  .side .brand,.side .spacer,.userbox{display:none}
+  .navlink{flex-direction:column; gap:2px; font-size:10px; padding:7px 2px; flex:1; min-width:46px; text-align:center; justify-content:center}
+  .navlink .ic{font-size:19px}
+  .navlink .pill{position:absolute; transform:translate(-14px,-8px)}
+  .main{padding:14px 12px 96px}
+  .topbar h2{font-size:19px}
+  .topbar .right{width:100%}
+  .topbar .right .seg{flex:1}
+  .topbar .right .seg button{flex:1;padding:8px 6px;font-size:12.5px}
+  .topbar .right select{width:100%}
+  .grid-products{grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:9px}
+  .chips{gap:6px; padding:2px 0 10px}
+  .chip{padding:7px 12px; font-size:12.5px}
+  .pcard{min-height:106px; padding:10px}
+  .stats{grid-template-columns:1fr 1fr; gap:9px}
+  .stat .val{font-size:21px}
+  .sheet{max-height:94vh; border-radius:18px}
+  .grid-cards{grid-template-columns:1fr}
+  .kds{grid-template-columns:1fr}
+  .mobile-cart{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+  .rep-grid,.set-grid{grid-template-columns:minmax(0,1fr)}
+  .main{padding-bottom:150px}
+}
+@media print{
+  body>*{display:none !important}
+  #print-area{display:block !important}
+  #print-area .receipt{max-width:none; width:80mm; margin:0}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet-root"></div>
+<div id="print-area"></div>
+<div id="toast" class="toast"></div>
+<script>
+/* ===== data.js ===== */
+/* ميزان — بيانات تجريبية ومخزن محلي */
+const STORE_KEY = 'mizan_pos_v1';
+
+const uid = (p = 'x') => p + '_' + Math.random().toString(36).slice(2, 9);
+
+function todayKey(d = new Date()) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function seedDB() {
+  const now = Date.now();
+  const m = (min) => now - min * 60000;
+
+  const categories = [
+    { id: 'c1', name: 'برجر', icon: '🍔' },
+    { id: 'c2', name: 'ساندوتشات', icon: '🌯' },
+    { id: 'c3', name: 'بيتزا', icon: '🍕' },
+    { id: 'c4', name: 'مقبلات', icon: '🍟' },
+    { id: 'c5', name: 'مشروبات', icon: '🥤' },
+    { id: 'c6', name: 'حلويات', icon: '🍰' }
+  ];
+
+  const mods = [
+    {
+      id: 'g1', name: 'إضافات البرجر', min: 0, max: 4, options: [
+        { id: 'o1', name: 'جبنة شيدر', price: 10 },
+        { id: 'o2', name: 'بيكون', price: 15 },
+        { id: 'o3', name: 'صوص حار', price: 5 },
+        { id: 'o4', name: 'بصل مكرمل', price: 8 },
+        { id: 'o5', name: 'مخلل زيادة', price: 3 }
+      ]
+    },
+    {
+      id: 'g2', name: 'درجة الاستواء', min: 1, max: 1, options: [
+        { id: 'o6', name: 'ميديوم', price: 0 },
+        { id: 'o7', name: 'ويل دَن', price: 0 },
+        { id: 'o8', name: 'محمر', price: 0 }
+      ]
+    },
+    {
+      id: 'g3', name: 'إضافات البيتزا', min: 0, max: 3, options: [
+        { id: 'o9', name: 'جبنة زيادة', price: 15 },
+        { id: 'o10', name: 'سلامي', price: 20 },
+        { id: 'o11', name: 'زيتون', price: 5 },
+        { id: 'o12', name: 'فلفل حار', price: 5 }
+      ]
+    },
+    {
+      id: 'g4', name: 'الصوصات', min: 0, max: 2, options: [
+        { id: 'o13', name: 'ثومية', price: 5 },
+        { id: 'o14', name: 'باربكيو', price: 5 },
+        { id: 'o15', name: 'رانش', price: 5 }
+      ]
+    },
+    {
+      id: 'g5', name: 'بدون', min: 0, max: 5, options: [
+        { id: 'o16', name: 'بدون بصل', price: 0 },
+        { id: 'o17', name: 'بدون مخلل', price: 0 },
+        { id: 'o18', name: 'بدون طماطم', price: 0 }
+      ]
+    }
+  ];
+
+  const products = [
+    { id: 'p1', cat: 'c1', name: 'برجر لحم كلاسيك', price: 95, sizes: [{ name: 'عادي', price: 95 }, { name: 'دبل', price: 130 }], mods: ['g1', 'g2', 'g5'], active: true, emoji: '🍔' },
+    { id: 'p2', cat: 'c1', name: 'برجر فراخ كرسبي', price: 85, sizes: [{ name: 'عادي', price: 85 }, { name: 'دبل', price: 120 }], mods: ['g1', 'g4', 'g5'], active: true, emoji: '🍗' },
+    { id: 'p3', cat: 'c1', name: 'تشيز برجر', price: 105, sizes: [{ name: 'عادي', price: 105 }, { name: 'دبل', price: 145 }], mods: ['g1', 'g2', 'g5'], active: true, emoji: '🧀' },
+    { id: 'p4', cat: 'c2', name: 'شاورما فراخ', price: 70, sizes: [{ name: 'صغير', price: 70 }, { name: 'كبير', price: 95 }], mods: ['g4', 'g5'], active: true, emoji: '🌯' },
+    { id: 'p5', cat: 'c2', name: 'شاورما لحم', price: 85, sizes: [{ name: 'صغير', price: 85 }, { name: 'كبير', price: 110 }], mods: ['g4', 'g5'], active: true, emoji: '🥙' },
+    { id: 'p6', cat: 'c3', name: 'بيتزا مارجريتا', price: 120, sizes: [{ name: 'وسط', price: 120 }, { name: 'كبير', price: 160 }], mods: ['g3'], active: true, emoji: '🍕' },
+    { id: 'p7', cat: 'c3', name: 'بيتزا خضار', price: 130, sizes: [{ name: 'وسط', price: 130 }, { name: 'كبير', price: 170 }], mods: ['g3'], active: true, emoji: '🥬' },
+    { id: 'p8', cat: 'c4', name: 'بطاطس مقلية', price: 35, sizes: [{ name: 'وسط', price: 35 }, { name: 'كبير', price: 50 }], mods: ['g4'], active: true, emoji: '🍟' },
+    { id: 'p9', cat: 'c4', name: 'حلقات بصل', price: 40, sizes: [{ name: 'وسط', price: 40 }], mods: ['g4'], active: true, emoji: '🧅' },
+    { id: 'p10', cat: 'c5', name: 'كولا', price: 20, sizes: [{ name: '٣٣٠ مل', price: 20 }, { name: '١ لتر', price: 35 }], mods: [], active: true, emoji: '🥤' },
+    { id: 'p11', cat: 'c5', name: 'عصير مانجو', price: 35, sizes: [{ name: 'كوب', price: 35 }], mods: [], active: true, emoji: '🥭' },
+    { id: 'p12', cat: 'c5', name: 'مياه معدنية', price: 10, sizes: [{ name: '٦٠٠ مل', price: 10 }], mods: [], active: true, emoji: '💧' },
+    { id: 'p13', cat: 'c6', name: 'أم علي', price: 45, sizes: [{ name: 'طبق', price: 45 }], mods: [], active: true, emoji: '🍮' },
+    { id: 'p14', cat: 'c6', name: 'تشيز كيك', price: 55, sizes: [{ name: 'قطعة', price: 55 }], mods: [], active: true, emoji: '🍰' }
+  ];
+
+  const sections = [
+    { id: 's1', name: 'الصالة الرئيسية' },
+    { id: 's2', name: 'التراس' }
+  ];
+
+  const tables = [
+    { id: 't1', name: 'ترابيزة ١', seats: 2, section: 's1' },
+    { id: 't2', name: 'ترابيزة ٢', seats: 4, section: 's1' },
+    { id: 't3', name: 'ترابيزة ٣', seats: 4, section: 's1' },
+    { id: 't4', name: 'ترابيزة ٤', seats: 6, section: 's1' },
+    { id: 't5', name: 'ترابيزة ٥', seats: 6, section: 's2' },
+    { id: 't6', name: 'ترابيزة ٦', seats: 8, section: 's2' }
+  ];
+
+  const reservations = [
+    { id: 'r1', name: 'كريم عبد الله', phone: '0100 111 2233', date: todayKey(), time: '20:30', party: 4, tableId: 't4', status: 'confirmed', note: 'عيد ميلاد — كيكة' },
+    { id: 'r2', name: 'سارة محمد', phone: '0111 222 3344', date: todayKey(), time: '15:00', party: 2, tableId: 't1', status: 'seated', note: '' },
+    { id: 'r3', name: 'أسرة الشريف', phone: '0122 333 4455', date: todayKey(), time: '21:00', party: 6, tableId: 't6', status: 'confirmed', note: '' }
+  ];
+
+  const invItems = [
+    { id: 'm1', name: 'لحم مفروم', unit: 'كجم', stock: 12, min: 5, cost: 320 },
+    { id: 'm2', name: 'صدور فراخ', unit: 'كجم', stock: 18, min: 6, cost: 180 },
+    { id: 'm3', name: 'خبز برجر', unit: 'قطعة', stock: 120, min: 40, cost: 3.5 },
+    { id: 'm4', name: 'جبنة شيدر', unit: 'كجم', stock: 6, min: 2, cost: 420 },
+    { id: 'm5', name: 'بطاطس', unit: 'كجم', stock: 25, min: 10, cost: 28 },
+    { id: 'm6', name: 'زيت قلي', unit: 'لتر', stock: 20, min: 8, cost: 55 },
+    { id: 'm7', name: 'كولا ٣٣٠ مل', unit: 'علبة', stock: 96, min: 48, cost: 8 },
+    { id: 'm8', name: 'كولا ١ لتر', unit: 'زجاجة', stock: 24, min: 12, cost: 22 },
+    { id: 'm9', name: 'دقيق', unit: 'كجم', stock: 40, min: 15, cost: 18 },
+    { id: 'm10', name: 'طماطم', unit: 'كجم', stock: 4, min: 5, cost: 14 },
+    { id: 'm11', name: 'مياه ٦٠٠ مل', unit: 'زجاجة', stock: 60, min: 24, cost: 4 },
+    { id: 'm12', name: 'مركز مانجو', unit: 'لتر', stock: 3, min: 2, cost: 90 }
+  ];
+
+  const suppliers = [
+    { id: 'sup1', name: 'الجزار — محمد حسن', phone: '0100 555 1122' },
+    { id: 'sup2', name: 'شركة المشروبات', phone: '0100 777 8899' },
+    { id: 'sup3', name: 'سوق الخضار', phone: '0111 888 9900' }
+  ];
+
+  const recipes = {
+    p1: [{ itemId: 'm1', qty: 0.18 }, { itemId: 'm3', qty: 1 }, { itemId: 'm4', qty: 0.02 }, { itemId: 'm10', qty: 0.02 }],
+    p2: [{ itemId: 'm2', qty: 0.2 }, { itemId: 'm3', qty: 1 }],
+    p3: [{ itemId: 'm1', qty: 0.18 }, { itemId: 'm3', qty: 1 }, { itemId: 'm4', qty: 0.04 }],
+    p4: [{ itemId: 'm2', qty: 0.15 }, { itemId: 'm3', qty: 1 }],
+    p5: [{ itemId: 'm1', qty: 0.15 }, { itemId: 'm3', qty: 1 }],
+    p6: [{ itemId: 'm9', qty: 0.25 }, { itemId: 'm4', qty: 0.08 }, { itemId: 'm10', qty: 0.05 }],
+    p7: [{ itemId: 'm9', qty: 0.25 }, { itemId: 'm10', qty: 0.08 }],
+    p8: [{ itemId: 'm5', qty: 0.2 }, { itemId: 'm6', qty: 0.05 }],
+    p9: [{ itemId: 'm5', qty: 0.15 }, { itemId: 'm6', qty: 0.05 }],
+    p10: [{ itemId: 'm7', qty: 1, size: '٣٣٠ مل' }, { itemId: 'm8', qty: 1, size: '١ لتر' }],
+    p11: [{ itemId: 'm12', qty: 0.15 }],
+    p12: [{ itemId: 'm11', qty: 1 }]
+  };
+
+  const purchases = [
+    {
+      id: 'pur1', no: 'INV-1042', supplierId: 'sup1', date: todayKey(), tax: 0, extra: 0,
+      lines: [{ itemId: 'm1', qty: 10, cost: 320 }, { itemId: 'm2', qty: 10, cost: 180 }],
+      total: 5000, createdAt: m(240)
+    }
+  ];
+
+  const employees = [
+    { id: 'e1', name: 'محمد سيد', job: 'cashier', shiftStart: '10:00', shiftEnd: '18:00', active: true },
+    { id: 'e2', name: 'أحمد فتحي', job: 'waiter', shiftStart: '12:00', shiftEnd: '20:00', active: true },
+    { id: 'e3', name: 'سارة علي', job: 'cashier', shiftStart: '16:00', shiftEnd: '23:00', active: true },
+    { id: 'e4', name: 'محمود حسن', job: 'kitchen', shiftStart: '10:00', shiftEnd: '18:00', active: true },
+    { id: 'e5', name: 'إيمان يوسف', job: 'supervisor', shiftStart: '12:00', shiftEnd: '20:00', active: true }
+  ];
+
+  const dayTs = (back, time) => {
+    const d = new Date();
+    d.setDate(d.getDate() - back);
+    const [h, mi] = time.split(':').map(Number);
+    d.setHours(h, mi, 0, 0);
+    return d.getTime();
+  };
+  const dayKey = (back) => {
+    const d = new Date();
+    d.setDate(d.getDate() - back);
+    return todayKey(d);
+  };
+
+  const attendance = [
+    { id: 'a1', empId: 'e1', date: dayKey(0), inAt: dayTs(0, '09:55'), outAt: dayTs(0, '18:05'), note: '' },
+    { id: 'a2', empId: 'e2', date: dayKey(0), inAt: dayTs(0, '12:22'), outAt: null, note: '' },
+    { id: 'a3', empId: 'e3', date: dayKey(0), inAt: dayTs(0, '16:05'), outAt: null, note: '' },
+    { id: 'a4', empId: 'e4', date: dayKey(0), inAt: dayTs(0, '09:50'), outAt: dayTs(0, '18:10'), note: '' },
+    { id: 'a5', empId: 'e1', date: dayKey(1), inAt: dayTs(1, '09:58'), outAt: dayTs(1, '18:02'), note: '' },
+    { id: 'a6', empId: 'e2', date: dayKey(1), inAt: dayTs(1, '12:05'), outAt: dayTs(1, '20:10'), note: '' },
+    { id: 'a7', empId: 'e3', date: dayKey(1), inAt: dayTs(1, '16:00'), outAt: dayTs(1, '23:55'), note: '' },
+    { id: 'a8', empId: 'e4', date: dayKey(1), inAt: dayTs(1, '09:52'), outAt: dayTs(1, '18:00'), note: '' },
+    { id: 'a9', empId: 'e5', date: dayKey(1), inAt: dayTs(1, '12:10'), outAt: dayTs(1, '20:00'), note: '' },
+    { id: 'a10', empId: 'e1', date: dayKey(2), inAt: dayTs(2, '10:12'), outAt: dayTs(2, '18:00'), note: '' },
+    { id: 'a11', empId: 'e2', date: dayKey(2), inAt: dayTs(2, '12:00'), outAt: dayTs(2, '20:00'), note: '' },
+    { id: 'a12', empId: 'e4', date: dayKey(2), inAt: dayTs(2, '09:55'), outAt: dayTs(2, '18:05'), note: '' }
+  ];
+
+  const movements = [
+    { id: 'mv1', itemId: 'm1', qty: 10, type: 'purchase', ref: 'INV-1042', at: m(240) },
+    { id: 'mv2', itemId: 'm2', qty: 10, type: 'purchase', ref: 'INV-1042', at: m(240) },
+    { id: 'mv3', itemId: 'm5', qty: -2, type: 'waste', ref: 'تلف', at: m(150) }
+  ];
+
+  const mk = (id, number, type, items, status, minsAgo, extra = {}) => {
+    const subtotal = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+    const service = Math.round(subtotal * 12) / 100;
+    const vat = Math.round((subtotal + service) * 14) / 100;
+    return Object.assign({
+      id, number, type,
+      table: type === 'dinein' ? (extra.table || 'ترابيزة ٢') : null,
+      customer: extra.customer || null,
+      items, subtotal, service, vat,
+      total: Math.round((subtotal + service + vat) * 100) / 100,
+      status, paid: status === 'served' || status === 'ready',
+      payment: status === 'new' ? null : (extra.payment || 'cash'),
+      createdAt: m(minsAgo), updatedAt: m(minsAgo - 1),
+      user: extra.user || 'كاشير ١'
+    });
+  };
+
+  const orders = [
+    mk('ord1', 1, 'dinein', [
+      { key: 'a', productId: 'p1', name: 'برجر لحم كلاسيك', size: 'دبل', mods: [{ name: 'جبنة شيدر', price: 10 }], unitPrice: 140, qty: 1, note: '' },
+      { key: 'b', productId: 'p8', name: 'بطاطس مقلية', size: 'كبير', mods: [], unitPrice: 50, qty: 1, note: '' },
+      { key: 'c', productId: 'p10', name: 'كولا', size: '١ لتر', mods: [], unitPrice: 35, qty: 2, note: '' }
+    ], 'new', 6, { table: 'ترابيزة ٣' }),
+    mk('ord2', 2, 'delivery', [
+      { key: 'a', productId: 'p6', name: 'بيتزا مارجريتا', size: 'كبير', mods: [{ name: 'سلامي', price: 20 }], unitPrice: 180, qty: 1, note: 'تقطيع ٨' },
+      { key: 'b', productId: 'p11', name: 'عصير مانجو', size: 'كوب', mods: [], unitPrice: 35, qty: 2, note: '' }
+    ], 'preparing', 14, { customer: { name: 'أحمد سعيد', phone: '0100 000 0000', address: 'شارع سعد زغلول، الدور ٣' }, payment: 'card' }),
+    mk('ord3', 3, 'pickup', [
+      { key: 'a', productId: 'p4', name: 'شاورما فراخ', size: 'كبير', mods: [{ name: 'ثومية', price: 5 }], unitPrice: 100, qty: 3, note: '' }
+    ], 'ready', 22, { customer: { name: 'مصطفى', phone: '0111 111 1111', address: '' }, payment: 'cash' }),
+    mk('ord4', 4, 'dinein', [
+      { key: 'a', productId: 'p3', name: 'تشيز برجر', size: 'عادي', mods: [], unitPrice: 105, qty: 2, note: '' },
+      { key: 'b', productId: 'p9', name: 'حلقات بصل', size: 'وسط', mods: [], unitPrice: 40, qty: 1, note: '' },
+      { key: 'c', productId: 'p12', name: 'مياه معدنية', size: '٦٠٠ مل', mods: [], unitPrice: 10, qty: 2, note: '' }
+    ], 'served', 95, { table: 'ترابيزة ١' }),
+    mk('ord5', 5, 'dinein', [
+      { key: 'a', productId: 'p2', name: 'برجر فراخ كرسبي', size: 'عادي', mods: [{ name: 'رانش', price: 5 }], unitPrice: 90, qty: 1, note: '' },
+      { key: 'b', productId: 'p13', name: 'أم علي', size: 'طبق', mods: [], unitPrice: 45, qty: 1, note: '' }
+    ], 'served', 160, { table: 'ترابيزة ٥' })
+  ];
+
+  return {
+    settings: { restaurant: 'مطعم ميزان', branch: 'فرع سموحة', vat: 14, service: 12, currency: 'ج.م', phone: '0100 000 0000' },
+    users: [
+      { id: 'u1', name: 'يوسف محمود', role: 'owner', pin: '1234' },
+      { id: 'u2', name: 'مدير الفرع', role: 'manager', pin: '2345' },
+      { id: 'u3', name: 'كاشير ١', role: 'cashier', pin: '3456' },
+      { id: 'u4', name: 'شاشة المطبخ', role: 'kitchen', pin: '4567' }
+    ],
+    categories, mods, products, tables, sections, reservations,
+    invItems, suppliers, recipes, purchases, movements,
+    employees, attendance,
+    settingsRes: { duration: 90, openFrom: '12:00', openTo: '23:30' },
+    settingsAtt: { grace: 10, workHours: 8 },
+    counter: { date: todayKey(), next: 6 },
+    version: 2,
+    createdAt: now
+  };
+}
+
+function migrate(db) {
+  const seed = seedDB();
+  ['sections', 'reservations', 'invItems', 'suppliers', 'purchases', 'movements', 'tables', 'recipes', 'employees', 'attendance'].forEach(k => {
+    if (!db[k]) db[k] = seed[k];
+  });
+  if (!db.settingsRes) db.settingsRes = seed.settingsRes;
+  if (!db.settingsAtt) db.settingsAtt = seed.settingsAtt;
+  if (!db.version) db.version = 2;
+  (db.orders || []).forEach(o => {
+    if (o.type === 'dinein' && !o.tableId && o.table) {
+      const t = (db.tables || []).find(x => x.name === o.table);
+      if (t) o.tableId = t.id;
+    }
+  });
+  (db.tables || []).forEach(t => { if (!t.section) t.section = 's1'; });
+  return db;
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const db = JSON.parse(raw);
+      if (db && db.products && db.settings) return migrate(db);
+    }
+  } catch (e) { /* ignore */ }
+  const db = seedDB();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+  return db;
+}
+
+function saveDB(db) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+function resetDB() {
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  return loadDB();
+}
+
+/* ===== app.js ===== */
+/* ميزان — القلب: الحالة، التنقل، شاشة الدخول، الكاشير */
+let DB = null;
+const ACT = {};
+const state = {
+  user: null,
+  route: 'pos',
+  cart: { items: [], type: 'dinein', table: null, customer: { name: '', phone: '', address: '' } },
+  cat: 'all',
+  orderFilter: 'open',
+  tmp: null,
+  cartOpen: false,
+  login: { userId: 'u1', pin: '' }
+};
+
+const ROLES = { owner: 'مالك', manager: 'مدير', cashier: 'كاشير', kitchen: 'مطبخ' };
+const STATUS = { new: 'جديد', preparing: 'قيد التحضير', ready: 'جاهز', served: 'مسلّم', cancelled: 'ملغي' };
+const TYPES = { dinein: 'تناول بالمطعم', delivery: 'توصيل', pickup: 'استلام' };
+
+const money = (n) => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2) + ' ' + (DB ? DB.settings.currency : 'ج.م');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const timeStr = (ts) => new Date(ts).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+const dateStr = (ts) => new Date(ts).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+const minsAgo = (ts) => Math.max(0, Math.round((Date.now() - ts) / 60000));
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function can(route) {
+  const r = state.user ? state.user.role : null;
+  if (!r) return false;
+  const map = {
+    pos: ['owner', 'manager', 'cashier'],
+    orders: ['owner', 'manager', 'cashier', 'kitchen'],
+    kitchen: ['owner', 'manager', 'cashier', 'kitchen'],
+    tables: ['owner', 'manager', 'cashier'],
+    inventory: ['owner', 'manager'],
+    attendance: ['owner', 'manager', 'cashier'],
+    menu: ['owner', 'manager'],
+    reports: ['owner', 'manager'],
+    settings: ['owner']
+  };
+  return (map[route] || []).includes(r);
+}
+
+const NAV = [
+  { id: 'pos', label: 'الكاشير', ic: '🧾' },
+  { id: 'orders', label: 'الطلبات', ic: '📋' },
+  { id: 'kitchen', label: 'المطبخ', ic: '👨‍🍳' },
+  { id: 'tables', label: 'الطاولات', ic: '🪑' },
+  { id: 'inventory', label: 'المخزون', ic: '📦' },
+  { id: 'attendance', label: 'الحضور', ic: '⏱️' },
+  { id: 'menu', label: 'المنيو', ic: '📖' },
+  { id: 'reports', label: 'التقارير', ic: '📊' },
+  { id: 'settings', label: 'الإعدادات', ic: '⚙️' }
+];
+
+function persist() { saveDB(DB); }
+
+function nextOrderNumber() {
+  const today = todayKey();
+  if (DB.counter.date !== today) { DB.counter = { date: today, next: 1 }; }
+  const n = DB.counter.next;
+  DB.counter.next = n + 1;
+  return n;
+}
+
+function calcTotals(subtotal) {
+  const s = DB.settings;
+  const service = Math.round(subtotal * s.service) / 100;
+  const vat = Math.round((subtotal + service) * s.vat) / 100;
+  return { subtotal, service, vat, total: Math.round((subtotal + service + vat) * 100) / 100 };
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const app = document.getElementById('app');
+  if (!state.user) { app.innerHTML = viewLogin(); return; }
+  if (!can(state.route)) state.route = firstRoute();
+  app.innerHTML = viewShell();
+  bindCartBar();
+  const chips = document.querySelector('.chips');
+  if (chips) chips.scrollLeft = 0;
+}
+
+function firstRoute() {
+  const order = ['pos', 'kitchen', 'orders', 'tables', 'menu', 'inventory', 'attendance', 'reports', 'settings'];
+  return order.find(can) || 'pos';
+}
+
+function viewShell() {
+  const u = state.user;
+  const newCount = DB.orders.filter(o => o.status === 'new').length;
+  const all = NAV.filter(n => can(n.id));
+  const mobile = window.innerWidth <= 900;
+  const shown = (mobile && all.length > 5) ? all.slice(0, 4) : all;
+  const link = n => `
+    <button class="navlink ${state.route === n.id ? 'on' : ''}" data-act="go" data-route="${n.id}">
+      <span class="ic">${n.ic}</span><span>${n.label}</span>
+      ${n.id === 'kitchen' && newCount ? `<span class="pill">${newCount}</span>` : ''}
+    </button>`;
+  const nav = shown.map(link).join('') +
+    ((mobile && all.length > 5) ? `<button class="navlink" data-act="moreNav"><span class="ic">☰</span><span>المزيد</span></button>` : '');
+  return `
+  <div class="shell">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">م</div>
+        <div><b>ميزان</b><small>${esc(DB.settings.restaurant)}</small></div>
+      </div>
+      ${nav}
+      <div class="spacer"></div>
+      <div class="userbox">
+        <div class="av">${esc(u.name.slice(0, 1))}</div>
+        <div><b>${esc(u.name)}</b><small>${ROLES[u.role]}</small></div>
+        <button data-act="logout" title="خروج">⏻</button>
+      </div>
+    </aside>
+    <main class="main" id="main">${viewRoute()}</main>
+  </div>`;
+}
+
+function viewRoute() {
+  switch (state.route) {
+    case 'pos': return viewPOS();
+    case 'orders': return viewOrders();
+    case 'kitchen': return viewKitchen();
+    case 'tables': return viewTables();
+    case 'inventory': return viewInventory();
+    case 'attendance': return viewAttendance();
+    case 'menu': return viewMenu();
+    case 'reports': return viewReports();
+    case 'settings': return viewSettings();
+    default: return viewPOS();
+  }
+}
+
+/* ---------------- login ---------------- */
+function viewLogin() {
+  const users = DB.users.map(u => `
+    <button class="acct ${state.login.userId === u.id ? 'sel' : ''}" data-act="pickUser" data-id="${u.id}">
+      <span class="av">${u.role === 'kitchen' ? '👨‍🍳' : u.role === 'cashier' ? '🧾' : u.role === 'manager' ? '📋' : '👑'}</span>
+      <span style="text-align:right"><b>${esc(u.name)}</b><small>${ROLES[u.role]}</small></span>
+      <span style="margin-inline-start:auto;color:#94a3b8;font-size:12px">رمز ${u.pin}</span>
+    </button>`).join('');
+  return `
+  <div class="login">
+    <div class="login-art">
+      <div class="glow"></div>
+      <div class="brandmark">
+        <div class="logo">م</div>
+        <div><b>ميزان</b><span>نظام كاشير وإدارة مطاعم</span></div>
+      </div>
+      <div>
+        <h1>كل مطعمك في شاشة واحدة: <em>كاشير، منيو، مطبخ وتقارير</em></h1>
+        <p>نظام عربي بالكامل يشتغل على الموبايل والتابلت، من أول الأوردر لحد تقرير آخر اليوم.</p>
+        <ul>
+          <li><i>✓</i> كاشير سريع بحساب الخدمة والضريبة والفاتورة</li>
+          <li><i>✓</i> شاشة مطبخ بتستلم الأوردر لحظة ما يتحفظ</li>
+          <li><i>✓</i> أدوار وصلاحيات: مالك، مدير، كاشير، مطبخ</li>
+          <li><i>✓</i> تقرير يومي بالمبيعات والأكثر مبيعًا</li>
+        </ul>
+      </div>
+      <div style="color:#5c6f95;font-size:12px">نسخة تجريبية · البيانات محفوظة على الجهاز نفسه</div>
+    </div>
+    <div class="login-panel">
+      <div class="login-card">
+        <h2>تسجيل الدخول</h2>
+        <p class="sub">اختار الحساب واكتب الرمز السري</p>
+        ${users}
+        <div class="pinbox">
+          <label>رمز الدخول (٤ أرقام)</label>
+          <div class="pinrow">
+            <input id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••" value="${esc(state.login.pin)}">
+            <button class="btn btn-primary" data-act="login">دخول</button>
+          </div>
+        </div>
+        <div class="hint">نسخة ديمو: الأكواد مكتوبة جانب كل حساب، والبيانات بتتحفظ على الجهاز. في النسخة الكاملة الأكواد بتتحدد من الإعدادات.</div>
+        <div style="margin-top:12px;font-size:13px"><a href="map.html" style="color:#4338ca;font-weight:700;text-decoration:none">📄 خريطة وظايف النظام (النسخة الكاملة)</a></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- POS ---------------- */
+function activeProducts() {
+  return DB.products.filter(p => p.active && (state.cat === 'all' || p.cat === state.cat));
+}
+
+function viewPOS() {
+  const cats = [{ id: 'all', name: 'الكل', icon: '🍽️' }].concat(DB.categories);
+  const chips = cats.map(c => `<button class="chip ${state.cat === c.id ? 'on' : ''}" data-act="cat" data-id="${c.id}">${c.icon || ''} ${esc(c.name)}</button>`).join('');
+  const cards = activeProducts().map(p => {
+    const sizes = p.sizes || [];
+    const min = sizes.length ? Math.min(...sizes.map(s => s.price)) : p.price;
+    const multi = sizes.length > 1;
+    return `<button class="pcard" data-act="openProduct" data-id="${p.id}">
+      <span class="thumb">${p.emoji || '🍽️'}</span>
+      <b>${esc(p.name)}</b>
+      <span class="price num">${money(min)}${multi ? ` <small>${sizes.length} أحجام</small>` : ''}</span>
+    </button>`;
+  }).join('');
+  return `
+  <div class="topbar">
+    <div>
+      <h2>الكاشير</h2>
+      <div class="sub">${esc(DB.settings.branch)} · ${dateStr(Date.now())}</div>
+    </div>
+    <div class="right">
+      <div class="seg">
+        ${Object.entries(TYPES).map(([k, v]) => `<button class="${state.cart.type === k ? 'on' : ''}" data-act="ordType" data-type="${k}">${v}</button>`).join('')}
+      </div>
+      ${state.cart.type === 'dinein' ? `<select class="btn btn-ghost" data-change="pickTable" style="padding:10px 12px">
+        <option value="">اختار الطاولة</option>
+        ${DB.tables.map(t => `<option value="${t.id}" ${state.cart.table === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+      </select>` : `<button class="btn btn-ghost" data-act="customer">${state.cart.customer.name ? esc(state.cart.customer.name) : 'بيانات العميل'}</button>`}
+    </div>
+  </div>
+  <div class="pos">
+    <div class="pos-main">
+      <div class="chips">${chips}</div>
+      <div class="grid-products">${cards}</div>
+    </div>
+    ${viewCart()}
+  </div>
+  ${viewMobileCartBar()}`;
+}
+
+function cartCount() { return state.cart.items.reduce((s, i) => s + i.qty, 0); }
+function cartSubtotal() { return state.cart.items.reduce((s, i) => s + i.unitPrice * i.qty, 0); }
+
+function viewCart() {
+  const items = state.cart.items;
+  const t = calcTotals(cartSubtotal());
+  const lines = items.length ? items.map((i, idx) => `
+    <div class="cart-line">
+      <div>
+        <b>${esc(i.name)}</b> ${i.size ? `<span class="meta">· ${esc(i.size)}</span>` : ''}
+        <div class="meta">${i.mods.length ? esc(i.mods.map(m => m.name).join('، ')) : ''}${i.note ? ' · ' + esc(i.note) : ''}</div>
+        <div class="qty" style="margin-top:6px">
+          <button data-act="qtyMinus" data-idx="${idx}">−</button>
+          <span class="num">${i.qty}</span>
+          <button data-act="qtyPlus" data-idx="${idx}">+</button>
+        </div>
+      </div>
+      <div style="text-align:left">
+        <div class="line-price num">${money(i.unitPrice * i.qty)}</div>
+        <button class="btn btn-sm btn-danger" style="margin-top:6px;padding:3px 8px" data-act="removeLine" data-idx="${idx}">حذف</button>
+      </div>
+    </div>`).join('') : `<div class="cart-empty"><span class="em">🧾</span>السلة فاضية<br>اختار صنف من المنيو يبدأ الأوردر</div>`;
+
+  return `
+  <aside class="cart card ${state.cartOpen ? 'open' : ''}" id="cartPanel">
+    <div class="cart-head">
+      <h3>الأوردر</h3>
+      <span class="count num">${cartCount()} صنف</span>
+      <span class="tag ${state.cart.type}" style="margin-inline-start:auto">${TYPES[state.cart.type]}</span>
+      <button class="btn btn-sm btn-ghost" data-act="closeCart" style="display:none" id="cartClose">✕</button>
+    </div>
+    <div class="cart-lines">${lines}</div>
+    <div class="totals">
+      <div class="row"><span>الإجمالي قبل الخدمة</span><span class="num">${money(t.subtotal)}</span></div>
+      <div class="row"><span>خدمة ${DB.settings.service}%</span><span class="num">${money(t.service)}</span></div>
+      <div class="row"><span>ضريبة ${DB.settings.vat}%</span><span class="num">${money(t.vat)}</span></div>
+      <div class="row big"><span>الإجمالي</span><span class="num">${money(t.total)}</span></div>
+    </div>
+    <div class="cart-actions">
+      <button class="btn btn-primary btn-lg" data-act="pay" ${items.length ? '' : 'disabled style="opacity:.5"'}>تحصيل وطباعة الفاتورة</button>
+      <div class="two">
+        <button class="btn btn-ghost" data-act="hold" ${items.length ? '' : 'disabled style="opacity:.5"'}>حفظ كطلب</button>
+        <button class="btn btn-ghost" data-act="clearCart" ${items.length ? '' : 'disabled style="opacity:.5"'}>تفريغ</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
+function viewMobileCartBar() {
+  if (!state.cart.items.length) return '';
+  const t = calcTotals(cartSubtotal());
+  return `<button class="mobile-cart" data-act="openCart">
+    <span class="cnt num">${cartCount()}</span><span>عرض الأوردر</span><span class="tot num">${money(t.total)}</span>
+  </button>`;
+}
+
+function bindCartBar() {
+  const c = document.getElementById('cartClose');
+  if (c) c.style.display = window.innerWidth <= 1080 ? 'grid' : 'none';
+}
+
+/* ---------------- actions ---------------- */
+function handleAct(name, d, el) {
+  if (ACT[name]) { ACT[name](d, el); return; }
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  handleAct(t.dataset.act, t.dataset, t);
+});
+
+document.addEventListener('change', (e) => {
+  const t = e.target.closest('[data-change]');
+  if (!t) return;
+  if (t.dataset.change === 'pickTable') {
+    state.cart.table = t.value || null;
+    render();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target && e.target.id === 'pinInput') {
+    ACT.login();
+  }
+});
+
+Object.assign(ACT, {
+  pickUser(d) { state.login.userId = d.id; state.login.pin = ''; render(); },
+  moreNav() {
+    const items = NAV.filter(n => can(n.id));
+    openSheet(`
+      <div class="sheet-head"><h3>كل الشاشات</h3><button class="x" data-act="closeSheet">✕</button></div>
+      <div class="sheet-body">
+        <div style="display:grid;gap:8px">
+          ${items.map(n => `<button class="btn ${state.route === n.id ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start;padding:14px" data-act="go" data-route="${n.id}">
+            <span style="font-size:18px">${n.ic}</span> ${n.label}
+          </button>`).join('')}
+        </div>
+        <button class="btn btn-ghost" data-act="logout" style="margin-top:6px">⏻ خروج</button>
+      </div>`);
+  },
+  login() {
+    const inp = document.getElementById('pinInput');
+    const pin = (inp ? inp.value : state.login.pin || '').trim();
+    const u = DB.users.find(x => x.id === state.login.userId);
+    if (!u) return;
+    if (pin !== u.pin) { toast('الرمز غلط، جرّب تاني'); return; }
+    state.user = u;
+    try { localStorage.setItem('mizan_user', u.id); } catch (e) {}
+    state.route = firstRoute();
+    render();
+  },
+  logout() { try { localStorage.removeItem('mizan_user'); } catch (e) {} state.user = null; state.cart = { items: [], type: 'dinein', table: null, customer: { name: '', phone: '', address: '' } }; state.login.pin = ''; render(); },
+  go(d) { state.route = d.route; state.cartOpen = false; render(); },
+  cat(d) { state.cat = d.id; render(); },
+  ordType(d) { state.cart.type = d.type; render(); },
+  openCart() { state.cartOpen = true; render(); },
+  closeCart() { state.cartOpen = false; render(); },
+  clearCart() { state.cart.items = []; render(); },
+  qtyPlus(d) { state.cart.items[+d.idx].qty++; render(); },
+  qtyMinus(d) {
+    const it = state.cart.items[+d.idx];
+    it.qty--;
+    if (it.qty <= 0) state.cart.items.splice(+d.idx, 1);
+    render();
+  },
+  removeLine(d) { state.cart.items.splice(+d.idx, 1); render(); },
+});
+
+/* boot in boot.js */
+
+/* ===== views.js ===== */
+/* ميزان — الشاشات التفاعلية: صنف، دفع، فاتورة، طلبات، مطبخ، طاولات */
+
+function openSheet(html, opts = {}) {
+  const root = document.getElementById('sheet-root');
+  root.innerHTML = `<div class="sheet-bg" data-act="closeSheetBg"><div class="sheet" ${opts.wide ? 'style="max-width:640px"' : ''}>${html}</div></div>`;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  document.getElementById('sheet-root').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+/* ---------- product sheet ---------- */
+function openProduct(productId) {
+  const p = DB.products.find(x => x.id === productId);
+  if (!p) return;
+  state.tmp = { productId, sizeIdx: 0, sel: {}, qty: 1, note: '' };
+  renderProductSheet();
+}
+
+function tmpPrice() {
+  const t = state.tmp;
+  const p = DB.products.find(x => x.id === t.productId);
+  const size = p.sizes[t.sizeIdx] || { price: p.price };
+  let sum = size.price;
+  Object.entries(t.sel).forEach(([gid, ids]) => {
+    const g = DB.mods.find(m => m.id === gid);
+    if (!g) return;
+    ids.forEach(id => {
+      const o = g.options.find(x => x.id === id);
+      if (o) sum += o.price;
+    });
+  });
+  return sum;
+}
+
+function renderProductSheet() {
+  const t = state.tmp;
+  const p = DB.products.find(x => x.id === t.productId);
+  const sizes = p.sizes || [];
+  const groups = (p.mods || []).map(gid => DB.mods.find(m => m.id === gid)).filter(Boolean);
+  const sizeHTML = sizes.length > 1 ? `
+    <div class="field">
+      <label>الحجم</label>
+      <div class="size-opt">
+        ${sizes.map((s, i) => `<button class="${t.sizeIdx === i ? 'on' : ''}" data-act="sizeSel" data-i="${i}">${esc(s.name)} · ${money(s.price)}</button>`).join('')}
+      </div>
+    </div>` : '';
+  const groupsHTML = groups.map(g => {
+    const single = g.max === 1;
+    const picked = t.sel[g.id] || [];
+    return `<div class="mgroup">
+      <div class="mh"><b>${esc(g.name)}</b>
+        <span class="req">${g.min > 0 ? 'مطلوب' : 'اختياري'} · لحد ${g.max}</span>
+      </div>
+      ${g.options.map(o => `
+        <label class="opt">
+          <input type="${single ? 'radio' : 'checkbox'}" name="g_${g.id}" ${picked.includes(o.id) ? 'checked' : ''} data-act="toggleOpt" data-g="${g.id}" data-o="${o.id}">
+          <span>${esc(o.name)}</span>
+          <span class="op num">${o.price ? '+' + money(o.price) : 'مجانًا'}</span>
+        </label>`).join('')}
+    </div>`;
+  }).join('');
+
+  openSheet(`
+    <div class="sheet-head">
+      <h3>${p.emoji || '🍽️'} ${esc(p.name)}</h3>
+      <button class="x" data-act="closeSheet">✕</button>
+    </div>
+    <div class="sheet-body">
+      ${sizeHTML}
+      ${groupsHTML}
+      <div class="field">
+        <label>ملاحظة للمطبخ (اختياري)</label>
+        <input id="itemNote" placeholder="مثال: تقطيع، بدون مايونيز..." value="${esc(t.note)}">
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <div class="qty" style="padding:6px">
+        <button data-act="tmpMinus">−</button><span class="num">${t.qty}</span><button data-act="tmpPlus">+</button>
+      </div>
+      <button class="btn btn-primary" data-act="addToCart">إضافة · <span class="num">${money(tmpPrice() * t.qty)}</span></button>
+    </div>`);
+}
+
+/* ---------- customer sheet ---------- */
+function openCustomer() {
+  const c = state.cart.customer;
+  openSheet(`
+    <div class="sheet-head"><h3>بيانات العميل</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>الاسم</label><input id="cName" value="${esc(c.name)}" placeholder="اسم العميل"></div>
+      <div class="field"><label>الموبايل</label><input id="cPhone" inputmode="tel" value="${esc(c.phone)}" placeholder="01xxxxxxxxx"></div>
+      ${state.cart.type === 'delivery' ? `<div class="field"><label>العنوان</label><input id="cAddr" value="${esc(c.address)}" placeholder="العنوان بالتفصيل"></div>` : ''}
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveCustomer">حفظ</button></div>`);
+}
+
+/* ---------- payment ---------- */
+function openPay() {
+  const t = calcTotals(cartSubtotal());
+  state.tmp = { payment: 'cash' };
+  openSheet(`
+    <div class="sheet-head"><h3>تحصيل الأوردر</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0b1220;color:#fff;border-radius:14px;padding:16px">
+        <span>المطلوب دفعه</span><b class="num" style="font-size:24px">${money(t.total)}</b>
+      </div>
+      <div class="field">
+        <label>طريقة الدفع</label>
+        <div class="size-opt">
+          <button class="on" data-act="payMethod" data-m="cash">💵 كاش</button>
+          <button data-act="payMethod" data-m="card">💳 فيزا / كارت</button>
+          <button data-act="payMethod" data-m="wallet">📱 محفظة إلكترونية</button>
+        </div>
+      </div>
+      <div class="hint">بعد التحصيل الأوردر بيتحفظ ويظهر فورًا في شاشة المطبخ، وتقدر تطبع الفاتورة.</div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary btn-lg" data-act="confirmPay">تأكيد التحصيل</button></div>`);
+}
+
+/* ---------- receipt ---------- */
+function receiptHTML(o) {
+  const s = DB.settings;
+  const lines = o.items.map(i => `
+    <div class="ritem">
+      <div class="rrow"><span class="n">${esc(i.name)}${i.size ? ' — ' + esc(i.size) : ''} × ${i.qty}</span><span class="num">${money(i.unitPrice * i.qty)}</span></div>
+      ${i.mods && i.mods.length ? `<div class="d">${esc(i.mods.map(m => m.name).join('، '))}</div>` : ''}
+      ${i.note ? `<div class="d">${esc(i.note)}</div>` : ''}
+    </div>`).join('');
+  return `
+  <div class="receipt">
+    <div class="rh"><b>${esc(s.restaurant)}</b><span>${esc(s.branch)} · ${esc(s.phone)}</span></div>
+    <div class="rrow"><span>فاتورة رقم</span><b class="num">#${o.number}</b></div>
+    <div class="rrow"><span>التاريخ</span><span>${timeStr(o.createdAt)} · ${dateStr(o.createdAt)}</span></div>
+    <div class="rrow"><span>النوع</span><span>${TYPES[o.type]}</span></div>
+    ${o.table ? `<div class="rrow"><span>الطاولة</span><span>${esc(o.table)}</span></div>` : ''}
+    ${o.customer && o.customer.name ? `<div class="rrow"><span>العميل</span><span>${esc(o.customer.name)}</span></div>` : ''}
+    <div class="rrow"><span>الكاشير</span><span>${esc(o.user)}</span></div>
+    ${lines}
+    <div class="rrow"><span>الإجمالي</span><span class="num">${money(o.subtotal)}</span></div>
+    <div class="rrow"><span>خدمة ${s.service}%</span><span class="num">${money(o.service)}</span></div>
+    <div class="rrow"><span>ضريبة ${s.vat}%</span><span class="num">${money(o.vat)}</span></div>
+    <div class="rtot"><span>الإجمالي</span><span class="num">${money(o.total)}</span></div>
+    <div class="rrow" style="margin-top:6px"><span>الدفع</span><span>${o.payment === 'card' ? 'كارت' : o.payment === 'wallet' ? 'محفظة' : 'كاش'}</span></div>
+    <div class="rf">شكرًا لزيارتكم · ميزان</div>
+  </div>`;
+}
+
+function showReceipt(o) {
+  openSheet(`
+    <div class="sheet-head"><h3>فاتورة #${o.number}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body" style="background:#f8fafc">${receiptHTML(o)}</div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" data-act="newOrder">أوردر جديد</button>
+      <button class="btn btn-primary" data-act="printReceipt" data-id="${o.id}">🖨️ طباعة</button>
+    </div>`);
+}
+
+/* ---------- order helpers ---------- */
+function saveOrder(paid, payment) {
+  const items = state.cart.items;
+  if (!items.length) { toast('السلة فاضية'); return; }
+  const sub = cartSubtotal();
+  const t = calcTotals(sub);
+  const tableObj = DB.tables.find(x => x.id === state.cart.table);
+  const order = {
+    id: uid('ord'), number: nextOrderNumber(), type: state.cart.type,
+    table: state.cart.type === 'dinein' ? (tableObj ? tableObj.name : null) : null,
+    tableId: state.cart.type === 'dinein' ? (tableObj ? tableObj.id : null) : null,
+    customer: (state.cart.customer.name || state.cart.customer.phone) ? Object.assign({}, state.cart.customer) : null,
+    items: items.map(i => Object.assign({}, i)),
+    subtotal: t.subtotal, service: t.service, vat: t.vat, total: t.total,
+    status: 'new', paid: !!paid, payment: payment || null,
+    createdAt: Date.now(), updatedAt: Date.now(), user: state.user.name
+  };
+  DB.orders.unshift(order);
+  if (typeof deductStockForOrder === 'function') deductStockForOrder(order);
+  persist();
+  state.cart = { items: [], type: state.cart.type, table: null, customer: { name: '', phone: '', address: '' } };
+  state.cartOpen = false;
+  return order;
+}
+
+/* ---------- orders view ---------- */
+function viewOrders() {
+  const f = state.orderFilter;
+  const today = DB.orders.filter(o => todayKey(new Date(o.createdAt)) === todayKey());
+  const list = today.filter(o => {
+    if (f === 'open') return ['new', 'preparing', 'ready'].includes(o.status);
+    if (f === 'all') return true;
+    return o.status === f;
+  });
+  const filters = [['open', 'المفتوحة'], ['new', 'جديد'], ['preparing', 'قيد التحضير'], ['ready', 'جاهز'], ['served', 'مسلّم'], ['cancelled', 'ملغي'], ['all', 'الكل']];
+  const cards = list.length ? list.map(o => `
+    <div class="card ocard">
+      <div class="oh">
+        <span class="onum num">#${o.number}</span>
+        <span class="tag ${o.type}">${TYPES[o.type]}</span>
+        <span class="tag st-${o.status}">${STATUS[o.status]}</span>
+        <span class="otime">${timeStr(o.createdAt)}</span>
+      </div>
+      ${o.table || (o.customer && o.customer.name) ? `<div style="font-size:12.5px;color:#64748b">${o.table ? '🪑 ' + esc(o.table) : ''} ${o.customer && o.customer.name ? '👤 ' + esc(o.customer.name) : ''}</div>` : ''}
+      <div class="olines">
+        ${o.items.slice(0, 4).map(i => `<div class="li"><span class="q num">${i.qty}×</span><span>${esc(i.name)}${i.size ? ' <span class="mm">' + esc(i.size) + '</span>' : ''}${i.mods && i.mods.length ? ' <span class="mm">· ' + esc(i.mods.map(m => m.name).join('، ')) + '</span>' : ''}</span></div>`).join('')}
+        ${o.items.length > 4 ? `<div class="li mm" style="color:#94a3b8;font-size:12px">+ ${o.items.length - 4} أصناف تانية</div>` : ''}
+      </div>
+      <div class="ofoot">
+        <span class="tot num">${money(o.total)}</span>
+        <button class="btn btn-sm btn-ghost" data-act="viewOrder" data-id="${o.id}">تفاصيل</button>
+        ${nextStatusButton(o)}
+      </div>
+    </div>`).join('') : `<div class="empty" style="grid-column:1/-1"><span class="em">📋</span>مفيش طلبات في القسم ده</div>`;
+
+  return `
+  <div class="topbar">
+    <div><h2>الطلبات</h2><div class="sub">طلبات النهارده · ${today.length} طلب</div></div>
+    <div class="right"><div class="chips" style="padding:0">
+      ${filters.map(([k, v]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="orderFilter" data-f="${k}">${v}</button>`).join('')}
+    </div></div>
+  </div>
+  <div class="grid-cards">${cards}</div>`;
+}
+
+function nextStatusButton(o) {
+  if (o.status === 'new') return `<button class="btn btn-sm btn-primary" data-act="setStatus" data-id="${o.id}" data-s="preparing">ابدأ التحضير</button>`;
+  if (o.status === 'preparing') return `<button class="btn btn-sm btn-ok" data-act="setStatus" data-id="${o.id}" data-s="ready">جاهز</button>`;
+  if (o.status === 'ready') return `<button class="btn btn-sm btn-ok" data-act="setStatus" data-id="${o.id}" data-s="served">تم التسليم</button>`;
+  return '';
+}
+
+/* ---------- kitchen ---------- */
+function viewKitchen() {
+  const list = DB.orders.filter(o => ['new', 'preparing'].includes(o.status)).sort((a, b) => a.createdAt - b.createdAt);
+  const cards = list.length ? list.map(o => `
+    <div class="kcard ${o.status}">
+      <div class="kh">
+        <span class="n num">#${o.number}</span>
+        <span style="font-size:12px;opacity:.85">${TYPES[o.type]}${o.table ? ' · ' + esc(o.table) : ''}</span>
+        <span class="timer num">${minsAgo(o.createdAt)} د</span>
+      </div>
+      <div class="kb">
+        ${o.items.map((i, ix) => `
+          <div class="kl">
+            <span class="q num">${i.qty}</span>
+            <span>${esc(i.name)}${i.size ? ` <small style="color:#64748b">(${esc(i.size)})</small>` : ''}
+              ${i.mods && i.mods.length ? `<div style="font-size:12px;color:#64748b;font-weight:500">${esc(i.mods.map(m => m.name).join('، '))}</div>` : ''}
+              ${i.note ? `<div style="font-size:12px;color:#b45309;font-weight:600">📝 ${esc(i.note)}</div>` : ''}
+            </span>
+          </div>`).join('')}
+      </div>
+      <div class="kf">
+        ${o.status === 'new'
+          ? `<button class="btn btn-sm btn-primary btn-block" data-act="setStatus" data-id="${o.id}" data-s="preparing">ابدأ التحضير</button>`
+          : `<button class="btn btn-sm btn-ok btn-block" data-act="setStatus" data-id="${o.id}" data-s="ready">جاهز للتسليم</button>`}
+      </div>
+    </div>`).join('') : `<div class="empty" style="grid-column:1/-1"><span class="em">👨‍🍳</span>مفيش أوردرات في المطبخ دلوقتي<br><span style="font-size:12.5px">الطلبات الجديدة بتظهر هنا لحظة حفظها من الكاشير</span></div>`;
+  return `
+  <div class="topbar">
+    <div><h2>شاشة المطبخ</h2><div class="sub">${list.length} أوردر شغال</div></div>
+    <div class="right"><span class="tag st-new">جديد ${DB.orders.filter(o => o.status === 'new').length}</span>
+    <span class="tag st-preparing">قيد التحضير ${DB.orders.filter(o => o.status === 'preparing').length}</span></div>
+  </div>
+  <div class="kds">${cards}</div>`;
+}
+
+/* ---------- tables ---------- */
+function viewTables() {
+  const open = DB.orders.filter(o => o.type === 'dinein' && ['new', 'preparing', 'ready'].includes(o.status));
+  const tiles = DB.tables.map(t => {
+    const o = open.find(x => x.table === t.name);
+    return `<button class="tile ${o ? 'busy' : ''}" data-act="tablePick" data-id="${t.id}">
+      <div style="font-size:22px">🪑</div>
+      <div class="tname">${esc(t.name)}</div>
+      <div class="tmeta">${t.seats} أفراد · ${o ? 'مشغولة #' + o.number : 'فاضية'}</div>
+    </button>`;
+  }).join('');
+  return `
+  <div class="topbar"><div><h2>الطاولات</h2><div class="sub">${DB.tables.length} طاولة · ${open.length} مشغولة</div></div></div>
+  <div class="card pad">
+    <div class="tiles">${tiles}</div>
+  </div>`;
+}
+
+Object.assign(ACT, {
+  closeSheet() { closeSheet(); },
+  closeSheetBg(d, el, target) { if (target.classList.contains('sheet-bg')) closeSheet(); },
+  openProduct(d) { openProduct(d.id); },
+  sizeSel(d) { state.tmp.sizeIdx = +d.i; renderProductSheet(); },
+  toggleOpt(d, el) {
+    const g = DB.mods.find(m => m.id === d.g);
+    const cur = state.tmp.sel[d.g] || [];
+    if (g.max === 1) {
+      state.tmp.sel[d.g] = [d.o];
+    } else if (cur.includes(d.o)) {
+      state.tmp.sel[d.g] = cur.filter(x => x !== d.o);
+    } else {
+      if (cur.length >= g.max) { toast(`الحد الأقصى ${g.max} من ${g.name}`); el.checked = false; return; }
+      state.tmp.sel[d.g] = cur.concat(d.o);
+    }
+    renderProductSheet();
+  },
+  tmpPlus() { state.tmp.qty++; renderProductSheet(); },
+  tmpMinus() { if (state.tmp.qty > 1) state.tmp.qty--; renderProductSheet(); },
+  addToCart() {
+    const t = state.tmp;
+    const p = DB.products.find(x => x.id === t.productId);
+    const noteEl = document.getElementById('itemNote');
+    const note = noteEl ? noteEl.value.trim() : '';
+    const groups = (p.mods || []).map(gid => DB.mods.find(m => m.id === gid)).filter(Boolean);
+    for (const g of groups) {
+      const picked = t.sel[g.id] || [];
+      if (picked.length < g.min) { toast(`اختار ${g.min} على الأقل من ${g.name}`); return; }
+    }
+    const size = p.sizes[t.sizeIdx] || { name: '', price: p.price };
+    const mods = [];
+    Object.entries(t.sel).forEach(([gid, ids]) => {
+      const g = DB.mods.find(m => m.id === gid);
+      ids.forEach(id => { const o = g.options.find(x => x.id === id); if (o) mods.push({ name: o.name, price: o.price }); });
+    });
+    const unitPrice = size.price + mods.reduce((s, m) => s + m.price, 0);
+    const sig = p.id + '|' + size.name + '|' + mods.map(m => m.name).sort().join(',') + '|' + note;
+    const existing = state.cart.items.find(i => i.key === sig);
+    if (existing) existing.qty += t.qty;
+    else state.cart.items.push({ key: sig, productId: p.id, name: p.name, size: size.name, mods, unitPrice, qty: t.qty, note });
+    closeSheet();
+    toast('اتضاف للسلة');
+    render();
+  },
+  customer() { openCustomer(); },
+  saveCustomer() {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    state.cart.customer = { name: g('cName'), phone: g('cPhone'), address: g('cAddr') };
+    closeSheet();
+    render();
+  },
+  pay() { openPay(); },
+  payMethod(d, el) {
+    state.tmp.payment = d.m;
+    el.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+    el.classList.add('on');
+  },
+  confirmPay() {
+    const o = saveOrder(true, state.tmp.payment);
+    if (!o) return;
+    closeSheet();
+    render();
+    showReceipt(o);
+  },
+  hold() {
+    const o = saveOrder(false, null);
+    if (!o) return;
+    closeSheet();
+    render();
+    toast(`الأوردر #${o.number} اتحفظ وراح المطبخ`);
+  },
+  newOrder() { closeSheet(); state.route = 'pos'; render(); },
+  printReceipt(d) {
+    const o = DB.orders.find(x => x.id === d.id);
+    if (!o) return;
+    document.getElementById('print-area').innerHTML = receiptHTML(o);
+    window.print();
+  },
+  orderFilter(d) { state.orderFilter = d.f; render(); },
+  setStatus(d) {
+    const o = DB.orders.find(x => x.id === d.id);
+    if (!o) return;
+    o.status = d.s;
+    o.updatedAt = Date.now();
+    if (d.s === 'served') o.paid = true;
+    persist();
+    toast('تم تحديث حالة الطلب: ' + STATUS[d.s]);
+    render();
+  },
+  viewOrder(d) {
+    const o = DB.orders.find(x => x.id === d.id);
+    if (!o) return;
+    openSheet(`
+      <div class="sheet-head"><h3>أوردر #${o.number}</h3><button class="x" data-act="closeSheet">✕</button></div>
+      <div class="sheet-body" style="background:#f8fafc">${receiptHTML(o)}</div>
+      <div class="sheet-foot">
+        ${o.status !== 'cancelled' && o.status !== 'served' ? `<button class="btn btn-danger" data-act="cancelOrder" data-id="${o.id}">إلغاء الطلب</button>` : ''}
+        <button class="btn btn-ghost" data-act="printReceipt" data-id="${o.id}">🖨️ طباعة</button>
+      </div>`);
+  },
+  cancelOrder(d) {
+    const o = DB.orders.find(x => x.id === d.id);
+    if (!o) return;
+    o.status = 'cancelled';
+    o.updatedAt = Date.now();
+    persist();
+    closeSheet();
+    toast('تم إلغاء الطلب');
+    render();
+  },
+  tablePick(d) {
+    state.cart.type = 'dinein';
+    state.cart.table = d.id;
+    state.route = 'pos';
+    render();
+    toast('الطاولة اتحددت، ابدأ تضيف أصناف');
+  }
+});
+
+/* ===== tables.js ===== */
+/* ميزان — الطاولات والصالة والحجوزات */
+
+const RES_STATUS = { confirmed: 'مؤكد', seated: 'وصل', cancelled: 'ملغي', no_show: 'لم يحضر' };
+
+function tableOrder(t) {
+  return DB.orders.find(o => o.type === 'dinein' && o.tableId === t.id && ['new', 'preparing', 'ready'].includes(o.status));
+}
+function tableRes(t, dateKey) {
+  const d = dateKey || todayKey();
+  return DB.reservations.find(r => r.tableId === t.id && r.date === d && ['confirmed', 'seated'].includes(r.status));
+}
+function tableState(t) {
+  const o = tableOrder(t);
+  if (o) return { state: 'busy', order: o };
+  const r = tableRes(t);
+  if (r) return { state: 'reserved', res: r };
+  return { state: 'free' };
+}
+
+function viewTables() {
+  const tab = state.tabT || 'floor';
+  const date = state.resDate || todayKey();
+  const openCount = DB.tables.filter(t => tableOrder(t)).length;
+  const resToday = DB.reservations.filter(r => r.date === date && ['confirmed', 'seated'].includes(r.status));
+
+  let body = '';
+  if (tab === 'floor') {
+    body = DB.sections.map(sec => {
+      const tls = DB.tables.filter(t => t.section === sec.id);
+      if (!tls.length) return '';
+      return `<div class="card pad" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <h3 style="font-size:15.5px">${esc(sec.name)}</h3>
+          <span class="tag">${tls.length} طاولة</span>
+          <span class="tag st-served">${tls.filter(t => tableOrder(t)).length} مشغولة</span>
+        </div>
+        <div class="tiles">
+          ${tls.map(t => {
+            const st = tableState(t);
+            const cls = st.state === 'busy' ? 'busy' : st.state === 'reserved' ? 'resv' : '';
+            const sub = st.state === 'busy'
+              ? `#${st.order.number} · ${money(st.order.total)}`
+              : st.state === 'reserved'
+                ? `${esc(st.res.name.split(' ')[0])} · ${st.res.time}`
+                : 'فاضية';
+            return `<button class="tile ${cls}" data-act="tableSheet" data-id="${t.id}">
+              <div style="font-size:20px">${st.state === 'busy' ? '🍽️' : st.state === 'reserved' ? '📌' : '🪑'}</div>
+              <div class="tname">${esc(t.name)}</div>
+              <div class="tmeta">${t.seats} أفراد</div>
+              <div class="tmeta" style="margin-top:3px;font-weight:700;color:${st.state === 'free' ? '#94a3b8' : '#0f172a'}">${sub}</div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('') + `
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" data-act="addTable">+ طاولة</button>
+        <button class="btn btn-ghost" data-act="addSection">+ قسم بالصالة</button>
+      </div>`;
+  } else {
+    body = `<div class="card pad" style="padding:0">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-ghost" data-act="resDate" data-d="-1">‹ السابق</button>
+        <input type="date" value="${date}" data-change="resDate" style="padding:8px 10px;border:1.5px solid var(--line);border-radius:10px">
+        <button class="btn btn-sm btn-ghost" data-act="resDate" data-d="1">التالي ›</button>
+        <span class="tag" style="margin-inline-start:auto">${resToday.length} حجز · مدة الحجز ${DB.settingsRes.duration} دقيقة</span>
+      </div>
+      ${resToday.length ? `<div style="padding:10px 12px;display:grid;gap:10px">
+        ${resToday.sort((a, b) => a.time.localeCompare(b.time)).map(r => {
+          const t = DB.tables.find(x => x.id === r.tableId);
+          return `<div class="card" style="box-shadow:none;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div style="min-width:64px"><b class="num" style="font-size:16px">${r.time}</b><div style="font-size:11.5px;color:#64748b">${r.party} أفراد</div></div>
+            <div style="flex:1;min-width:130px">
+              <b style="font-size:14px">${esc(r.name)}</b>
+              <div style="font-size:12px;color:#64748b">${t ? esc(t.name) : 'بدون طاولة'} · ${esc(r.phone)}</div>
+              ${r.note ? `<div style="font-size:12px;color:#b45309">📝 ${esc(r.note)}</div>` : ''}
+            </div>
+            <span class="tag ${r.status === 'seated' ? 'st-ready' : 'st-new'}">${RES_STATUS[r.status]}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${r.status === 'confirmed' ? `<button class="btn btn-sm btn-primary" data-act="seatRes" data-id="${r.id}">العميل وصل</button>` : ''}
+              ${r.status === 'confirmed' ? `<button class="btn btn-sm btn-ghost" data-act="resSet" data-id="${r.id}" data-s="no_show">لم يحضر</button>` : ''}
+              <button class="btn btn-sm btn-danger" data-act="resSet" data-id="${r.id}" data-s="cancelled">إلغاء</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : `<div class="empty"><span class="em">📌</span>مفيش حجوزات في اليوم ده</div>`}
+    </div>`;
+  }
+
+  return `
+  <div class="topbar">
+    <div><h2>الطاولات والحجز</h2><div class="sub">${DB.tables.length} طاولة · ${openCount} مشغولة · ${resToday.length} حجز</div></div>
+    <div class="right">
+      <div class="seg">
+        <button class="${tab === 'floor' ? 'on' : ''}" data-act="tabT" data-t="floor">الصالة</button>
+        <button class="${tab === 'res' ? 'on' : ''}" data-act="tabT" data-t="res">الحجوزات</button>
+      </div>
+      <button class="btn btn-primary" data-act="addReservation">+ حجز جديد</button>
+    </div>
+  </div>
+  ${body}`;
+}
+
+/* ---------- table sheet ---------- */
+function openTableSheet(id) {
+  const t = DB.tables.find(x => x.id === id);
+  if (!t) return;
+  const st = tableState(t);
+  let body = '';
+  if (st.state === 'busy') {
+    const o = st.order;
+    body = `
+      <div class="hint" style="background:#fffbeb;border-color:#fcd34d;color:#92400e">الطاولة مشغولة بأوردر #${o.number} — ${STATUS[o.status]} · ${money(o.total)}</div>
+      <div class="olines">${o.items.map(i => `<div class="li"><span class="q num">${i.qty}×</span><span>${esc(i.name)}${i.size ? ' · ' + esc(i.size) : ''}</span></div>`).join('')}</div>
+      <div class="sheet-foot" style="padding:0;border:0">
+        <button class="btn btn-ghost" data-act="go" data-route="orders">الطلبات</button>
+        <button class="btn btn-primary" data-act="tableAdd" data-id="${t.id}">إضافة أصناف</button>
+      </div>`;
+  } else if (st.state === 'reserved') {
+    const r = st.res;
+    body = `
+      <div class="hint" style="background:#eef2ff;border-color:#c7d2fe;color:#3730a3">محجوزة لـ ${esc(r.name)} — ${r.time} · ${r.party} أفراد</div>
+      ${r.note ? `<div style="font-size:13px;color:#b45309">📝 ${esc(r.note)}</div>` : ''}
+      <div class="sheet-foot" style="padding:0;border:0">
+        <button class="btn btn-ghost" data-act="resSet" data-id="${r.id}" data-s="cancelled">إلغاء الحجز</button>
+        <button class="btn btn-primary" data-act="seatRes" data-id="${r.id}">العميل وصل — فتح أوردر</button>
+      </div>`;
+  } else {
+    body = `
+      <div class="hint">الطاولة فاضية — تقدر تفتح عليها أوردر أو تحجزها لعميل.</div>
+      <div class="sheet-foot" style="padding:0;border:0">
+        <button class="btn btn-ghost" data-act="addReservation" data-table="${t.id}">حجز</button>
+        <button class="btn btn-primary" data-act="tableAdd" data-id="${t.id}">فتح أوردر</button>
+      </div>`;
+  }
+  openSheet(`
+    <div class="sheet-head"><h3>🪑 ${esc(t.name)}</h3><span class="tag">${t.seats} أفراد</span><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      ${body}
+      <div style="display:flex;gap:8px;border-top:1px dashed var(--line);padding-top:12px">
+        <button class="btn btn-sm btn-ghost" data-act="editTable" data-id="${t.id}">تعديل الطاولة</button>
+        <button class="btn btn-sm btn-danger" data-act="delTable" data-id="${t.id}">حذف</button>
+      </div>
+    </div>`);
+}
+
+/* ---------- reservation sheet ---------- */
+function openReservation(tableId) {
+  const t = tableId || '';
+  openSheet(`
+    <div class="sheet-head"><h3>حجز جديد</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>اسم العميل</label><input id="rvName" placeholder="اسم صاحب الحجز"></div>
+      <div class="field"><label>الموبايل</label><input id="rvPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>التاريخ</label><input id="rvDate" type="date" value="${state.resDate || todayKey()}"></div>
+        <div class="field"><label>الوقت</label><input id="rvTime" type="time" value="20:30"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>عدد الأفراد</label><input id="rvParty" inputmode="numeric" value="2"></div>
+        <div class="field"><label>الطاولة</label>
+          <select id="rvTable">
+            <option value="">بدون طاولة</option>
+            ${DB.tables.map(x => `<option value="${x.id}" ${t === x.id ? 'selected' : ''}>${esc(x.name)} · ${x.seats}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>ملاحظة (اختياري)</label><input id="rvNote" placeholder="مثال: عيد ميلاد، كرسي أطفال"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveReservation">حفظ الحجز</button></div>`);
+}
+
+/* ---------- table editor ---------- */
+function openTableEdit(id) {
+  const t = id ? DB.tables.find(x => x.id === id) : null;
+  openSheet(`
+    <div class="sheet-head"><h3>${t ? 'تعديل طاولة' : 'طاولة جديدة'}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>اسم الطاولة</label><input id="tbName" value="${t ? esc(t.name) : 'ترابيزة ' + (DB.tables.length + 1)}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>عدد الكراسي</label><input id="tbSeats" inputmode="numeric" value="${t ? t.seats : 4}"></div>
+        <div class="field"><label>القسم</label>
+          <select id="tbSection">${DB.sections.map(s => `<option value="${s.id}" ${t && t.section === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveTable" data-id="${t ? t.id : ''}">حفظ</button></div>`);
+}
+
+Object.assign(ACT, {
+  tabT(d) { state.tabT = d.t; render(); },
+  resDate(d, el) {
+    if (d.d) {
+      const base = new Date((state.resDate || todayKey()) + 'T12:00:00');
+      base.setDate(base.getDate() + Number(d.d));
+      state.resDate = todayKey(base);
+    } else if (el && el.value) {
+      state.resDate = el.value;
+    }
+    render();
+  },
+  tableSheet(d) { openTableSheet(d.id); },
+  tableAdd(d) {
+    closeSheet();
+    state.cart.type = 'dinein';
+    state.cart.table = d.id;
+    state.route = 'pos';
+    render();
+    toast('الطاولة اتحددت — ابدأ تضيف أصناف');
+  },
+  addReservation(d) { openReservation(d.table || ''); },
+  saveReservation() {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const name = g('rvName');
+    if (!name) { toast('اكتب اسم العميل'); return; }
+    DB.reservations.push({
+      id: uid('r'), name, phone: g('rvPhone'), date: g('rvDate') || todayKey(),
+      time: g('rvTime') || '20:00', party: Number(g('rvParty')) || 2,
+      tableId: g('rvTable') || null, status: 'confirmed', note: g('rvNote')
+    });
+    persist();
+    closeSheet();
+    state.tabT = 'res';
+    state.resDate = DB.reservations[DB.reservations.length - 1].date;
+    toast('الحجز اتحفظ');
+    render();
+  },
+  resSet(d) {
+    const r = DB.reservations.find(x => x.id === d.id);
+    if (!r) return;
+    r.status = d.s;
+    persist();
+    closeSheet();
+    toast('الحجز: ' + RES_STATUS[d.s]);
+    render();
+  },
+  seatRes(d) {
+    const r = DB.reservations.find(x => x.id === d.id);
+    if (!r) return;
+    r.status = 'seated';
+    persist();
+    closeSheet();
+    if (r.tableId) {
+      state.cart.type = 'dinein';
+      state.cart.table = r.tableId;
+      state.route = 'pos';
+      toast('العميل وصل — ابدأ أوردر على ' + (DB.tables.find(t => t.id === r.tableId) || {}).name);
+    } else {
+      toast('العميل وصل');
+    }
+    render();
+  },
+  addTable() { openTableEdit(''); },
+  editTable(d) { openTableEdit(d.id); },
+  saveTable(d) {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const name = g('tbName');
+    if (!name) { toast('اكتب اسم الطاولة'); return; }
+    const obj = { name, seats: Number(g('tbSeats')) || 2, section: g('tbSection') || (DB.sections[0] || {}).id };
+    if (d.id) Object.assign(DB.tables.find(x => x.id === d.id), obj);
+    else DB.tables.push(Object.assign({ id: uid('t') }, obj));
+    persist();
+    closeSheet();
+    toast('تم حفظ الطاولة');
+    render();
+  },
+  delTable(d) {
+    if (tableOrder(DB.tables.find(x => x.id === d.id))) { toast('الطاولة عليها أوردر مفتوح'); return; }
+    DB.tables = DB.tables.filter(x => x.id !== d.id);
+    persist();
+    closeSheet();
+    toast('اتحذفت');
+    render();
+  },
+  addSection() {
+    const name = prompt('اسم القسم (مثال: التراس)');
+    if (!name) return;
+    DB.sections.push({ id: uid('s'), name: name.trim() });
+    persist();
+    render();
+  }
+});
+
+/* ===== inv.js ===== */
+/* ميزان — المخزون والمشتريات والوصفات */
+
+const MOVE_LABEL = { purchase: 'شراء', sale: 'بيع', waste: 'هالك', adjust: 'جرد' };
+
+function invStats() {
+  const value = DB.invItems.reduce((s, i) => s + i.stock * i.cost, 0);
+  const low = DB.invItems.filter(i => i.stock <= i.min).length;
+  const monthPurch = DB.purchases.filter(p => (p.date || '').slice(0, 7) === todayKey().slice(0, 7)).reduce((s, p) => s + p.total, 0);
+  return { value, low, monthPurch };
+}
+
+function itemName(id) {
+  const i = DB.invItems.find(x => x.id === id);
+  return i ? i.name : '—';
+}
+function itemUnit(id) {
+  const i = DB.invItems.find(x => x.id === id);
+  return i ? i.unit : '';
+}
+
+function addMovement(itemId, qty, type, ref) {
+  DB.movements.unshift({ id: uid('mv'), itemId, qty, type, ref: ref || '', at: Date.now() });
+}
+
+/* خصم المخزون تلقائي مع البيع */
+function deductStockForOrder(order) {
+  const touched = [];
+  order.items.forEach(line => {
+    const recipe = (DB.recipes || {})[line.productId];
+    if (!recipe) return;
+    recipe.forEach(r => {
+      if (r.size && line.size && r.size !== line.size) return;
+      if (r.size && !line.size) return;
+      const item = DB.invItems.find(x => x.id === r.itemId);
+      if (!item) return;
+      const qty = r.qty * line.qty;
+      item.stock = Math.round((item.stock - qty) * 1000) / 1000;
+      addMovement(item.id, -qty, 'sale', 'أوردر #' + order.number);
+      touched.push(item.id);
+    });
+  });
+  return touched;
+}
+
+function viewInventory() {
+  const tab = state.invTab || 'items';
+  const st = invStats();
+  const tabs = [['items', 'المواد'], ['purchases', 'المشتريات'], ['suppliers', 'الموردين'], ['recipes', 'الوصفات'], ['moves', 'الحركات']];
+
+  let body = '';
+  if (tab === 'items' && window.innerWidth <= 700) {
+    body = `<div class="card pad"><div style="display:grid;gap:10px">
+      ${DB.invItems.map(i => {
+        const low = i.stock <= i.min;
+        return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="font-size:14.5px">${esc(i.name)}</b>
+            <span class="tag ${low ? 'st-cancelled' : 'st-ready'}">${low ? 'تحت الحد' : 'متاح'}</span>
+            <span class="num" style="margin-inline-start:auto;font-weight:800">${fmtQty(i.stock)} ${esc(i.unit)}</span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:3px">الحد الأدنى ${fmtQty(i.min)} · سعر الوحدة ${money(i.cost)} · القيمة ${money(i.stock * i.cost)}</div>
+          <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" data-act="buyItem" data-id="${i.id}">شراء</button>
+            <button class="btn btn-sm btn-ghost" data-act="wasteItem" data-id="${i.id}">هالك</button>
+            <button class="btn btn-sm btn-ghost" data-act="adjustItem" data-id="${i.id}">جرد</button>
+            <button class="btn btn-sm btn-ghost" data-act="editItem" data-id="${i.id}">تعديل</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div></div>`;
+  } else if (tab === 'items') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>المادة</th><th>الوحدة</th><th>المخزون</th><th>الحد الأدنى</th><th>سعر الوحدة</th><th>القيمة</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+        ${DB.invItems.map(i => {
+          const low = i.stock <= i.min;
+          return `<tr>
+            <td><b>${esc(i.name)}</b></td>
+            <td>${esc(i.unit)}</td>
+            <td class="num"><b>${fmtQty(i.stock)}</b></td>
+            <td class="num">${fmtQty(i.min)}</td>
+            <td class="num">${money(i.cost)}</td>
+            <td class="num">${money(i.stock * i.cost)}</td>
+            <td><span class="tag ${low ? 'st-cancelled' : 'st-ready'}">${low ? 'تحت الحد' : 'متاح'}</span></td>
+            <td style="text-align:left;white-space:nowrap">
+              <button class="btn btn-sm btn-primary" data-act="buyItem" data-id="${i.id}">شراء</button>
+              <button class="btn btn-sm btn-ghost" data-act="wasteItem" data-id="${i.id}">هالك</button>
+              <button class="btn btn-sm btn-ghost" data-act="adjustItem" data-id="${i.id}">جرد</button>
+              <button class="btn btn-sm btn-ghost" data-act="editItem" data-id="${i.id}">تعديل</button>
+            </td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'purchases') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>التاريخ</th><th>الأصناف</th><th>الإجمالي</th></tr></thead>
+        <tbody>
+        ${DB.purchases.slice().sort((a, b) => b.createdAt - a.createdAt).map(p => {
+          const sup = DB.suppliers.find(s => s.id === p.supplierId);
+          return `<tr>
+            <td><b class="num">${esc(p.no)}</b></td>
+            <td>${esc(sup ? sup.name : '—')}</td>
+            <td class="num">${esc(p.date)}</td>
+            <td class="num">${p.lines.length} مادة</td>
+            <td class="num"><b>${money(p.total)}</b></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">مفيش فواتير</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'suppliers') {
+    body = `<div class="card pad">
+      <div style="display:grid;gap:10px">
+        ${DB.suppliers.map(s => {
+          const total = DB.purchases.filter(p => p.supplierId === s.id).reduce((a, p) => a + p.total, 0);
+          return `<div style="display:flex;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:8px 0">
+            <div style="flex:1"><b>${esc(s.name)}</b><div style="font-size:12px;color:#64748b">${esc(s.phone)}</div></div>
+            <span class="tag">${money(total)} مشتريات</span>
+            <button class="btn btn-sm btn-danger" data-act="delSupplier" data-id="${s.id}">حذف</button>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="btn btn-ghost" style="margin-top:12px" data-act="addSupplier">+ مورد جديد</button>
+    </div>`;
+  } else if (tab === 'recipes') {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الصنف</th><th>المكوّنات</th><th>تكلفة الطبق</th><th>سعر البيع</th><th>هامش الربح</th><th></th></tr></thead>
+        <tbody>
+        ${DB.products.map(p => {
+          const rec = (DB.recipes || {})[p.id] || [];
+          const cost = rec.reduce((s, r) => {
+            const it = DB.invItems.find(x => x.id === r.itemId);
+            return s + (it ? it.cost * r.qty : 0);
+          }, 0);
+          const price = p.sizes && p.sizes.length ? p.sizes[0].price : p.price;
+          const margin = price ? Math.round((price - cost) / price * 100) : 0;
+          return `<tr>
+            <td><b>${p.emoji || ''} ${esc(p.name)}</b></td>
+            <td class="num">${rec.length ? rec.map(r => esc(itemName(r.itemId)) + ' ' + fmtQty(r.qty) + ' ' + itemUnit(r.itemId)).join(' · ') : '<span style="color:#94a3b8">بدون وصفة</span>'}</td>
+            <td class="num">${rec.length ? money(cost) : '—'}</td>
+            <td class="num">${money(price)}</td>
+            <td class="num"><span class="tag ${margin >= 60 ? 'st-ready' : margin >= 35 ? 'st-new' : 'st-cancelled'}">${rec.length ? margin + '%' : '—'}</span></td>
+            <td style="text-align:left"><button class="btn btn-sm btn-ghost" data-act="editRecipe" data-id="${p.id}">تعديل</button></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } else {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الوقت</th><th>الحركة</th><th>المادة</th><th>الكمية</th><th>المرجع</th></tr></thead>
+        <tbody>
+        ${DB.movements.slice(0, 60).map(mv => `<tr>
+          <td class="num">${timeStr(mv.at)}</td>
+          <td><span class="tag ${mv.type === 'purchase' ? 'st-ready' : mv.type === 'sale' ? 'st-new' : mv.type === 'waste' ? 'st-cancelled' : 'st-served'}">${MOVE_LABEL[mv.type] || mv.type}</span></td>
+          <td>${esc(itemName(mv.itemId))}</td>
+          <td class="num" style="color:${mv.qty > 0 ? '#047857' : '#b91c1c'}"><b>${mv.qty > 0 ? '+' : ''}${fmtQty(mv.qty)}</b> ${esc(itemUnit(mv.itemId))}</td>
+          <td style="font-size:12.5px;color:#64748b">${esc(mv.ref || '')}</td>
+        </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#94a3b8">مفيش حركات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  return `
+  <div class="topbar">
+    <div><h2>المخزون</h2><div class="sub">${DB.invItems.length} مادة · ${DB.suppliers.length} مورد</div></div>
+    <div class="right">
+      <div class="seg">${tabs.map(([k, v]) => `<button class="${tab === k ? 'on' : ''}" data-act="invTab" data-t="${k}">${v}</button>`).join('')}</div>
+      ${tab === 'items' ? `<button class="btn btn-primary" data-act="editItem" data-id="">+ مادة</button>` : ''}
+      ${tab === 'purchases' ? `<button class="btn btn-primary" data-act="newPurchase">+ فاتورة شراء</button>` : ''}
+    </div>
+  </div>
+  <div class="stats" style="margin-bottom:14px">
+    <div class="stat hl"><div class="lab">📦 قيمة المخزون</div><div class="val num">${money(st.value)}</div></div>
+    <div class="stat"><div class="lab">⚠️ مواد تحت الحد</div><div class="val num">${st.low} <small>مادة</small></div></div>
+    <div class="stat"><div class="lab">🧾 مشتريات الشهر</div><div class="val num">${money(st.monthPurch)}</div></div>
+    <div class="stat"><div class="lab">🔁 حركات مسجلة</div><div class="val num">${DB.movements.length}</div></div>
+  </div>
+  ${body}`;
+}
+
+function fmtQty(n) {
+  const v = Math.round((Number(n) || 0) * 1000) / 1000;
+  return String(v);
+}
+
+/* ---------- item editor ---------- */
+function openItemEdit(id) {
+  const i = id ? DB.invItems.find(x => x.id === id) : null;
+  openSheet(`
+    <div class="sheet-head"><h3>${i ? 'تعديل مادة' : 'مادة جديدة'}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>اسم المادة</label><input id="itName" value="${i ? esc(i.name) : ''}" placeholder="مثال: لحم مفروم"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>الوحدة</label>
+          <select id="itUnit">${['كجم', 'لتر', 'قطعة', 'علبة', 'زجاجة', 'كيس'].map(u => `<option ${i && i.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>سعر الوحدة</label><input id="itCost" inputmode="decimal" value="${i ? i.cost : 0}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>المخزون الحالي</label><input id="itStock" inputmode="decimal" value="${i ? i.stock : 0}"></div>
+        <div class="field"><label>الحد الأدنى</label><input id="itMin" inputmode="decimal" value="${i ? i.min : 0}"></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      ${i ? `<button class="btn btn-danger" data-act="delItem" data-id="${i.id}">حذف</button>` : ''}
+      <button class="btn btn-primary" data-act="saveItem" data-id="${i ? i.id : ''}">حفظ</button>
+    </div>`);
+}
+
+/* ---------- quick purchase / waste / adjust ---------- */
+function openStockMove(kind, itemId) {
+  const it = DB.invItems.find(x => x.id === itemId);
+  const titles = { buy: 'شراء / تزويد', waste: 'هالك', adjust: 'جرد وتعديل' };
+  openSheet(`
+    <div class="sheet-head"><h3>${titles[kind]} — ${esc(it.name)}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hint">المخزون الحالي: <b>${fmtQty(it.stock)} ${esc(it.unit)}</b></div>
+      <div class="field"><label>${kind === 'adjust' ? 'الكمية الفعلية بعد الجرد' : 'الكمية'}</label><input id="mvQty" inputmode="decimal" value="${kind === 'adjust' ? it.stock : ''}" placeholder="0"></div>
+      ${kind === 'buy' ? `<div class="field"><label>سعر الوحدة</label><input id="mvCost" inputmode="decimal" value="${it.cost}"></div>` : ''}
+      <div class="field"><label>ملاحظة / سبب</label><input id="mvNote" placeholder="${kind === 'waste' ? 'تلف، انتهاء صلاحية...' : kind === 'adjust' ? 'فرق جرد' : 'فاتورة مورد'}"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveMove" data-kind="${kind}" data-id="${it.id}">حفظ</button></div>`);
+}
+
+/* ---------- purchase invoice ---------- */
+function openPurchase() {
+  state.tmp = { pur: { supplierId: (DB.suppliers[0] || {}).id, no: 'INV-' + Math.floor(1000 + Math.random() * 9000), date: todayKey(), extra: 0, tax: 0, lines: [{ itemId: (DB.invItems[0] || {}).id, qty: 1, cost: (DB.invItems[0] || {}).cost || 0 }] } };
+  renderPurchase();
+}
+
+function collectPurchase() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const p = state.tmp.pur;
+  if (document.getElementById('purNo')) {
+    p.no = g('purNo').trim();
+    p.date = g('purDate');
+    p.extra = Number(g('purExtra')) || 0;
+    p.tax = Number(g('purTax')) || 0;
+    p.supplierId = g('purSup');
+  }
+  document.querySelectorAll('[data-pl]').forEach(el => {
+    const i = +el.dataset.i;
+    const f = el.dataset.pl;
+    if (!p.lines[i]) return;
+    p.lines[i][f] = f === 'itemId' ? el.value : Number(el.value) || 0;
+  });
+}
+
+function purchaseTotal(p) {
+  return p.lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.cost) || 0), 0) + (Number(p.extra) || 0) + (Number(p.tax) || 0);
+}
+
+function renderPurchase() {
+  const p = state.tmp.pur;
+  openSheet(`
+    <div class="sheet-head"><h3>فاتورة شراء جديدة</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>المورد</label>
+          <select id="purSup">${DB.suppliers.map(s => `<option value="${s.id}" ${p.supplierId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>رقم الفاتورة</label><input id="purNo" value="${esc(p.no)}"></div>
+      </div>
+      <div class="field"><label>التاريخ</label><input id="purDate" type="date" value="${p.date}"></div>
+      <div class="field">
+        <label>المواد</label>
+        <div style="display:grid;gap:8px">
+          ${p.lines.map((l, i) => `<div style="display:flex;gap:6px;align-items:center">
+            <select data-pl="itemId" data-i="${i}" style="flex:1;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+              ${DB.invItems.map(it => `<option value="${it.id}" ${l.itemId === it.id ? 'selected' : ''}>${esc(it.name)}</option>`).join('')}
+            </select>
+            <input data-pl="qty" data-i="${i}" inputmode="decimal" value="${l.qty}" placeholder="كمية" style="width:72px;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+            <input data-pl="cost" data-i="${i}" inputmode="decimal" value="${l.cost}" placeholder="سعر" style="width:78px;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+            <button class="btn btn-sm btn-danger" data-act="delPurLine" data-i="${i}">✕</button>
+          </div>`).join('')}
+        </div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-act="addPurLine">+ مادة</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>ضريبة الفاتورة</label><input id="purTax" inputmode="decimal" value="${p.tax}"></div>
+        <div class="field"><label>مصاريف إضافية (نقل)</label><input id="purExtra" inputmode="decimal" value="${p.extra}"></div>
+      </div>
+      <div style="background:#0b1220;color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between">
+        <span>إجمالي الفاتورة</span><b class="num" style="font-size:18px">${money(purchaseTotal(p))}</b>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="savePurchase">حفظ وتزويد المخزون</button></div>`);
+}
+
+/* ---------- recipe ---------- */
+function openRecipe(productId) {
+  const p = DB.products.find(x => x.id === productId);
+  const rec = (DB.recipes || {})[productId] || [];
+  openSheet(`
+    <div class="sheet-head"><h3>وصفة: ${esc(p.name)}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hint">كل ما تبيع صنف، الكميات دي بتتخصم من المخزون تلقائي.</div>
+      ${DB.invItems.map(it => {
+        const line = rec.find(r => r.itemId === it.id && !r.size);
+        return `<div style="display:flex;align-items:center;gap:8px">
+          <span style="flex:1;font-size:13.5px">${esc(it.name)} <small style="color:#94a3b8">(${esc(it.unit)})</small></span>
+          <input data-rc="${it.id}" inputmode="decimal" value="${line ? line.qty : ''}" placeholder="0" style="width:90px;padding:9px;border:1.5px solid var(--line);border-radius:10px">
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveRecipe" data-id="${productId}">حفظ الوصفة</button></div>`);
+}
+
+Object.assign(ACT, {
+  invTab(d) { state.invTab = d.t; render(); },
+  editItem(d) { openItemEdit(d.id || ''); },
+  saveItem(d) {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const name = g('itName');
+    if (!name) { toast('اكتب اسم المادة'); return; }
+    const obj = { name, unit: g('itUnit'), cost: Number(g('itCost')) || 0, stock: Number(g('itStock')) || 0, min: Number(g('itMin')) || 0 };
+    if (d.id) Object.assign(DB.invItems.find(x => x.id === d.id), obj);
+    else DB.invItems.push(Object.assign({ id: uid('m') }, obj));
+    persist();
+    closeSheet();
+    toast('تم الحفظ');
+    render();
+  },
+  delItem(d) {
+    DB.invItems = DB.invItems.filter(x => x.id !== d.id);
+    Object.keys(DB.recipes || {}).forEach(k => { DB.recipes[k] = DB.recipes[k].filter(r => r.itemId !== d.id); });
+    persist();
+    closeSheet();
+    toast('اتحذفت');
+    render();
+  },
+  buyItem(d) { openStockMove('buy', d.id); },
+  wasteItem(d) { openStockMove('waste', d.id); },
+  adjustItem(d) { openStockMove('adjust', d.id); },
+  saveMove(d) {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const it = DB.invItems.find(x => x.id === d.id);
+    const qty = Number(g('mvQty'));
+    if (!qty && d.kind !== 'adjust') { toast('اكتب الكمية'); return; }
+    if (d.kind === 'buy') {
+      it.stock = Math.round((it.stock + qty) * 1000) / 1000;
+      const c = Number(g('mvCost'));
+      if (c) it.cost = c;
+      addMovement(it.id, qty, 'purchase', g('mvNote') || 'شراء مباشر');
+    } else if (d.kind === 'waste') {
+      it.stock = Math.round((it.stock - qty) * 1000) / 1000;
+      addMovement(it.id, -qty, 'waste', g('mvNote') || 'هالك');
+    } else {
+      const diff = Math.round((qty - it.stock) * 1000) / 1000;
+      it.stock = qty;
+      addMovement(it.id, diff, 'adjust', g('mvNote') || 'جرد');
+    }
+    persist();
+    closeSheet();
+    toast('تم تسجيل الحركة');
+    render();
+  },
+  newPurchase() { openPurchase(); },
+  addPurLine() { collectPurchase(); state.tmp.pur.lines.push({ itemId: DB.invItems[0].id, qty: 1, cost: DB.invItems[0].cost }); renderPurchase(); },
+  delPurLine(d) {
+    collectPurchase();
+    if (state.tmp.pur.lines.length <= 1) { toast('لازم مادة واحدة'); return; }
+    state.tmp.pur.lines.splice(+d.i, 1);
+    renderPurchase();
+  },
+  savePurchase() {
+    collectPurchase();
+    const p = state.tmp.pur;
+    const total = purchaseTotal(p);
+    if (!total) { toast('الفاتورة فاضية'); return; }
+    p.lines.forEach(l => {
+      const it = DB.invItems.find(x => x.id === l.itemId);
+      if (!it) return;
+      it.stock = Math.round((it.stock + (Number(l.qty) || 0)) * 1000) / 1000;
+      if (Number(l.cost)) it.cost = Number(l.cost);
+      addMovement(it.id, Number(l.qty) || 0, 'purchase', p.no);
+    });
+    DB.purchases.push({ id: uid('pur'), no: p.no, supplierId: p.supplierId, date: p.date, tax: p.tax, extra: p.extra, lines: p.lines, total, createdAt: Date.now() });
+    persist();
+    closeSheet();
+    toast('الفاتورة اتحفظت والمخزون اتزود');
+    render();
+  },
+  addSupplier() {
+    const name = prompt('اسم المورد');
+    if (!name) return;
+    const phone = prompt('تليفون المورد (اختياري)') || '';
+    DB.suppliers.push({ id: uid('sup'), name: name.trim(), phone: phone.trim() });
+    persist();
+    render();
+  },
+  delSupplier(d) {
+    DB.suppliers = DB.suppliers.filter(s => s.id !== d.id);
+    persist();
+    render();
+  },
+  editRecipe(d) { openRecipe(d.id); },
+  saveRecipe(d) {
+    const rec = [];
+    document.querySelectorAll('[data-rc]').forEach(el => {
+      const q = Number(el.value);
+      if (q > 0) rec.push({ itemId: el.dataset.rc, qty: q });
+    });
+    DB.recipes[d.id] = rec;
+    persist();
+    closeSheet();
+    toast('الوصفة اتحفظت');
+    render();
+  }
+});
+
+/* ===== att.js ===== */
+/* ميزان — حضور وانصراف الموظفين */
+
+const JOB_LABEL = { cashier: 'كاشير', waiter: 'ويتر', kitchen: 'مطبخ', supervisor: 'مشرف صالة', manager: 'مدير' };
+
+function attSettings() {
+  return DB.settingsAtt || { grace: 10, workHours: 8 };
+}
+
+function toTs(dateStr, timeStr) {
+  if (!timeStr) return null;
+  const [h, m] = timeStr.split(':').map(Number);
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+}
+
+function fmtClock(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+}
+
+function hoursOf(rec) {
+  if (!rec || !rec.inAt) return 0;
+  const end = rec.outAt || Date.now();
+  return Math.max(0, (end - rec.inAt) / 3600000);
+}
+
+function lateMinutes(emp, rec) {
+  if (!rec || !rec.inAt) return 0;
+  const sched = toTs(rec.date, emp.shiftStart);
+  const diff = Math.round((rec.inAt - sched) / 60000) - attSettings().grace;
+  return diff > 0 ? diff : 0;
+}
+
+function empRecords(empId, date) {
+  return DB.attendance.filter(a => a.empId === empId && a.date === date);
+}
+
+function todayRecord(empId) {
+  const list = empRecords(empId, todayKey());
+  return list.length ? list[list.length - 1] : null;
+}
+
+function monthKey() { return todayKey().slice(0, 7); }
+
+function monthSummary() {
+  const mk = monthKey();
+  return DB.employees.map(emp => {
+    const recs = DB.attendance.filter(a => a.empId === emp.id && a.date.slice(0, 7) === mk);
+    const hours = recs.reduce((s, r) => s + hoursOf(r), 0);
+    const late = recs.reduce((s, r) => s + lateMinutes(emp, r), 0);
+    const days = new Set(recs.map(r => r.date)).size;
+    const today = new Date();
+    const allDates = DB.attendance.filter(a => a.date.slice(0, 7) === mk).map(a => a.date).sort();
+    const first = allDates.length ? Number(allDates[0].slice(8)) : today.getDate();
+    let workDays = 0;
+    for (let d = Math.max(1, first); d <= today.getDate(); d++) {
+      const dt = new Date(today.getFullYear(), today.getMonth(), d);
+      if (dt.getDay() !== 5) workDays++;
+    }
+    return { emp, days, hours, late, absents: Math.max(0, workDays - days), workDays };
+  });
+}
+
+function viewAttendance() {
+  const tabs = [['punch', 'تسجيل'], ['today', 'سجل اليوم'], ['month', 'الشهري'], ['staff', 'الموظفين']];
+  const tab = state.attTab || 'punch';
+  const isMgr = ['owner', 'manager'].includes(state.user.role);
+  const visible = isMgr ? tabs : [tabs[0]];
+
+  let body = '';
+  if (tab === 'punch') {
+    body = `<div class="card pad">
+      <div class="hint" style="margin-top:0;margin-bottom:14px">اضغط على اسمك لتسجيل الحضور أو الانصراف. الورديات من ${esc(DB.employees[0] ? DB.employees[0].shiftStart : '10:00')} لـ ${esc(DB.employees[DB.employees.length-1] ? DB.employees[DB.employees.length-1].shiftEnd : '23:00')} · سماح ${attSettings().grace} دقيقة قبل ما يتحسب تأخير.</div>
+      <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        ${DB.employees.map(e => {
+          const r = todayRecord(e.id);
+          const state_ = !r ? 'none' : r.outAt ? 'out' : 'in';
+          return `<button class="tile ${state_ === 'in' ? 'busy' : ''}" data-act="punch" data-id="${e.id}" style="padding:16px 12px">
+            <div style="font-size:22px">${state_ === 'in' ? '🟢' : state_ === 'out' ? '✅' : '⚪'}</div>
+            <div class="tname">${esc(e.name)}</div>
+            <div class="tmeta">${esc(JOB_LABEL[e.job] || e.job)} · ${esc(e.shiftStart)}-${esc(e.shiftEnd)}</div>
+            <div style="margin-top:8px;font-size:12.5px;font-weight:700;color:${state_ === 'in' ? '#b45309' : state_ === 'out' ? '#047857' : '#94a3b8'}">
+              ${state_ === 'in' ? 'داخل من ' + fmtClock(r.inAt) : state_ === 'out' ? 'انصرف ' + fmtClock(r.outAt) : 'لسه ما سجلش'}
+            </div>
+            <div class="btn btn-sm ${state_ === 'in' ? 'btn-danger' : 'btn-primary'}" style="margin-top:10px;pointer-events:none">${state_ === 'in' ? 'تسجيل انصراف' : 'تسجيل حضور'}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  } else if (tab === 'today') {
+    const rows = DB.employees.map(e => {
+      const r = todayRecord(e.id);
+      const late = lateMinutes(e, r);
+      const st = !r ? 'غايب' : r.outAt ? 'خلص' : 'شغال';
+      return `<tr>
+        <td><b>${esc(e.name)}</b><div style="font-size:11.5px;color:#64748b">${esc(JOB_LABEL[e.job] || e.job)}</div></td>
+        <td class="num">${esc(e.shiftStart)} - ${esc(e.shiftEnd)}</td>
+        <td class="num">${r ? fmtClock(r.inAt) : '—'}</td>
+        <td class="num">${r && r.outAt ? fmtClock(r.outAt) : '—'}</td>
+        <td class="num">${r ? hoursOf(r).toFixed(1) + ' س' : '—'}</td>
+        <td class="num">${late ? '<span class="tag st-cancelled">' + late + ' د تأخير</span>' : r ? '<span class="tag st-ready">في الميعاد</span>' : '—'}</td>
+        <td><span class="tag ${st === 'شغال' ? 'st-new' : st === 'خلص' ? 'st-ready' : 'st-cancelled'}">${st}</span></td>
+        <td style="text-align:left"><button class="btn btn-sm btn-ghost" data-act="editAtt" data-id="${e.id}">تعديل</button></td>
+      </tr>`;
+    }).join('');
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الموظف</th><th>الوردية</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>التأخير</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  } else if (tab === 'month') {
+    const rows = monthSummary();
+    const totalHours = rows.reduce((s, r) => s + r.hours, 0);
+    const totalLate = rows.reduce((s, r) => s + r.late, 0);
+    body = `
+      <div class="stats" style="margin-bottom:14px">
+        <div class="stat hl"><div class="lab">⏱️ إجمالي ساعات الشهر</div><div class="val num">${totalHours.toFixed(0)} <small>ساعة</small></div></div>
+        <div class="stat"><div class="lab">👥 الموظفين</div><div class="val num">${DB.employees.length}</div></div>
+        <div class="stat"><div class="lab">⌛ إجمالي التأخير</div><div class="val num">${totalLate} <small>دقيقة</small></div></div>
+      </div>
+      <div class="card pad" style="padding:0;overflow-x:auto">
+        <table class="table">
+          <thead><tr><th>الموظف</th><th>أيام حضور</th><th>ساعات العمل</th><th>تأخير</th><th>غياب</th></tr></thead>
+          <tbody>
+          ${rows.map(r => `<tr>
+            <td><b>${esc(r.emp.name)}</b><div style="font-size:11.5px;color:#64748b">${esc(JOB_LABEL[r.emp.job] || r.emp.job)}</div></td>
+            <td class="num">${r.days} / ${r.workDays}</td>
+            <td class="num"><b>${r.hours.toFixed(1)}</b> س</td>
+            <td class="num">${r.late ? '<span class="tag st-cancelled">' + r.late + ' د</span>' : '<span class="tag st-ready">0</span>'}</td>
+            <td class="num">${r.absents ? '<span class="tag st-cancelled">' + r.absents + '</span>' : '0'}</td>
+          </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    body = `<div class="card pad" style="padding:0;overflow-x:auto">
+      <table class="table">
+        <thead><tr><th>الموظف</th><th>الوظيفة</th><th>الوردية</th><th></th></tr></thead>
+        <tbody>
+        ${DB.employees.map(e => `<tr>
+          <td><b>${esc(e.name)}</b></td>
+          <td>${esc(JOB_LABEL[e.job] || e.job)}</td>
+          <td class="num">${esc(e.shiftStart)} - ${esc(e.shiftEnd)}</td>
+          <td style="text-align:left"><button class="btn btn-sm btn-ghost" data-act="editEmp" data-id="${e.id}">تعديل</button></td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="padding:14px"><button class="btn btn-ghost" data-act="editEmp" data-id="">+ موظف جديد</button></div>
+    </div>`;
+  }
+
+  return `
+  <div class="topbar">
+    <div><h2>الحضور والانصراف</h2><div class="sub">${dateStr(Date.now())} · ${DB.attendance.filter(a => a.date === todayKey()).length} تسجيل النهارده</div></div>
+    <div class="right"><div class="seg">${visible.map(([k, v]) => `<button class="${tab === k ? 'on' : ''}" data-act="attTab" data-t="${k}">${v}</button>`).join('')}</div></div>
+  </div>
+  ${body}`;
+}
+
+function openEditEmp(id) {
+  const e = id ? DB.employees.find(x => x.id === id) : null;
+  openSheet(`
+    <div class="sheet-head"><h3>${e ? 'تعديل موظف' : 'موظف جديد'}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>الاسم</label><input id="empName" value="${e ? esc(e.name) : ''}"></div>
+      <div class="field"><label>الوظيفة</label>
+        <select id="empJob">${Object.entries(JOB_LABEL).map(([k, v]) => `<option value="${k}" ${e && e.job === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>بداية الوردية</label><input id="empStart" type="time" value="${e ? e.shiftStart : '10:00'}"></div>
+        <div class="field"><label>نهاية الوردية</label><input id="empEnd" type="time" value="${e ? e.shiftEnd : '18:00'}"></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveEmp" data-id="${e ? e.id : ''}">حفظ</button></div>`);
+}
+
+function openEditAtt(empId) {
+  const e = DB.employees.find(x => x.id === empId);
+  const r = todayRecord(empId);
+  const t = ts => ts ? new Date(ts).toTimeString().slice(0, 5) : '';
+  openSheet(`
+    <div class="sheet-head"><h3>تعديل حضور — ${esc(e.name)}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hint">تعديل يدوي بيتسجل في سجل الحركات باسمك.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>حضور</label><input id="attIn" type="time" value="${r ? t(r.inAt) : e.shiftStart}"></div>
+        <div class="field"><label>انصراف</label><input id="attOut" type="time" value="${r && r.outAt ? t(r.outAt) : ''}"></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary" data-act="saveAtt" data-id="${empId}">حفظ</button></div>`);
+}
+
+Object.assign(ACT, {
+  attTab(d) { state.attTab = d.t; render(); },
+  punch(d) {
+    const emp = DB.employees.find(x => x.id === d.id);
+    if (!emp) return;
+    const date = todayKey();
+    let rec = todayRecord(emp.id);
+    if (!rec) {
+      DB.attendance.push({ id: uid('at'), empId: emp.id, date, inAt: Date.now(), outAt: null, note: '' });
+      toast(emp.name + ' — تم تسجيل الحضور ' + fmtClock(Date.now()));
+    } else if (!rec.outAt) {
+      rec.outAt = Date.now();
+      toast(emp.name + ' — تم تسجيل الانصراف · ' + hoursOf(rec).toFixed(1) + ' ساعة');
+    } else {
+      toast(emp.name + ' سجل حضور وانصراف النهارده خلاص');
+    }
+    persist();
+    render();
+  },
+  editEmp(d) { openEditEmp(d.id || ''); },
+  saveEmp(d) {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const name = g('empName');
+    if (!name) { toast('اكتب اسم الموظف'); return; }
+    const obj = { name, job: g('empJob'), shiftStart: g('empStart') || '10:00', shiftEnd: g('empEnd') || '18:00', active: true };
+    if (d.id) Object.assign(DB.employees.find(x => x.id === d.id), obj);
+    else DB.employees.push(Object.assign({ id: uid('e') }, obj));
+    persist();
+    closeSheet();
+    toast('تم الحفظ');
+    render();
+  },
+  editAtt(d) { openEditAtt(d.id); },
+  saveAtt(d) {
+    const date = todayKey();
+    const inV = (document.getElementById('attIn') || {}).value || '';
+    const outV = (document.getElementById('attOut') || {}).value || '';
+    let rec = todayRecord(d.id);
+    if (!rec) {
+      rec = { id: uid('at'), empId: d.id, date, inAt: null, outAt: null, note: 'تعديل يدوي' };
+      DB.attendance.push(rec);
+    }
+    rec.inAt = inV ? toTs(date, inV) : null;
+    rec.outAt = outV ? toTs(date, outV) : null;
+    persist();
+    closeSheet();
+    toast('اتعدل');
+    render();
+  }
+});
+
+/* ===== admin.js ===== */
+/* ميزان — الإدارة: المنيو، التقارير، الإعدادات */
+
+/* ---------------- MENU ---------------- */
+function viewMenu() {
+  const tab = state.menuTab || 'products';
+  const tabs = [['products', 'الأصناف'], ['cats', 'الأقسام'], ['mods', 'الإضافات']];
+  let body = '';
+  if (tab === 'products') {
+    body = `
+      <div class="card pad" style="padding:0;overflow-x:auto">
+        <table class="table">
+          <thead><tr><th>الصنف</th><th>القسم</th><th>السعر</th><th>أحجام</th><th>إضافات</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>
+          ${DB.products.map(p => {
+            const cat = DB.categories.find(c => c.id === p.cat);
+            const min = p.sizes && p.sizes.length ? Math.min(...p.sizes.map(s => s.price)) : p.price;
+            return `<tr>
+              <td><b>${p.emoji || '🍽️'} ${esc(p.name)}</b></td>
+              <td>${esc(cat ? cat.name : '—')}</td>
+              <td class="num">${money(min)}</td>
+              <td class="num">${p.sizes ? p.sizes.length : 0}</td>
+              <td class="num">${(p.mods || []).length}</td>
+              <td><span class="tag ${p.active ? 'st-ready' : 'st-cancelled'}">${p.active ? 'ظاهر' : 'مخفي'}</span></td>
+              <td style="text-align:left;white-space:nowrap">
+                <button class="btn btn-sm btn-ghost" data-act="editProduct" data-id="${p.id}">تعديل</button>
+                <button class="btn btn-sm btn-danger" data-act="delProduct" data-id="${p.id}">حذف</button>
+              </td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (tab === 'cats') {
+    body = `<div class="card pad">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <input id="newCat" placeholder="اسم قسم جديد" style="flex:1;min-width:180px;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px">
+        <button class="btn btn-primary" data-act="addCat">إضافة قسم</button>
+      </div>
+      <div class="tiles">
+        ${DB.categories.map(c => `<div class="tile" style="text-align:right">
+          <div class="tname">${c.icon || '📁'} ${esc(c.name)}</div>
+          <div class="tmeta">${DB.products.filter(p => p.cat === c.id).length} صنف</div>
+          <button class="btn btn-sm btn-danger" style="margin-top:8px" data-act="delCat" data-id="${c.id}">حذف</button>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    body = `<div class="card pad">
+      <div class="grid-cards">
+        ${DB.mods.map(g => `<div class="card pad" style="box-shadow:none">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <b>${esc(g.name)}</b><span class="tag">${g.min}–${g.max}</span>
+            <button class="btn btn-sm btn-danger" style="margin-inline-start:auto" data-act="delMod" data-id="${g.id}">حذف</button>
+          </div>
+          ${g.options.map(o => `<div class="opt" style="border:0;padding:4px 0"><span>${esc(o.name)}</span><span class="op num">${o.price ? '+' + money(o.price) : 'مجانًا'}</span></div>`).join('')}
+        </div>`).join('')}
+      </div>
+      <button class="btn btn-ghost" style="margin-top:14px" data-act="addMod">+ إضافة مجموعة إضافات</button>
+    </div>`;
+  }
+  return `
+  <div class="topbar">
+    <div><h2>المنيو</h2><div class="sub">${DB.products.length} صنف · ${DB.categories.length} أقسام · ${DB.mods.length} مجموعات إضافات</div></div>
+    <div class="right">
+      <div class="seg">${tabs.map(([k, v]) => `<button class="${tab === k ? 'on' : ''}" data-act="menuTab" data-t="${k}">${v}</button>`).join('')}</div>
+      ${tab === 'products' ? `<button class="btn btn-primary" data-act="editProduct" data-id="">+ صنف جديد</button>` : ''}
+    </div>
+  </div>
+  ${body}`;
+}
+
+function openProductEdit(id) {
+  const p = id ? DB.products.find(x => x.id === id) : null;
+  state.tmp = p
+    ? { draft: JSON.parse(JSON.stringify(p)) }
+    : { draft: { id: '', name: '', emoji: '🍽️', cat: DB.categories[0] ? DB.categories[0].id : '', price: 0, sizes: [{ name: 'عادي', price: 0 }], mods: [], active: true } };
+  renderProductEdit();
+}
+
+function renderProductEdit() {
+  const d = state.tmp.draft;
+  openSheet(`
+    <div class="sheet-head"><h3>${d.id ? 'تعديل صنف' : 'صنف جديد'}</h3><button class="x" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label>اسم الصنف</label><input data-bind="name" value="${esc(d.name)}" placeholder="مثال: برجر لحم"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>القسم</label>
+          <select data-bind="cat">${DB.categories.map(c => `<option value="${c.id}" ${d.cat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>إيموجي</label><input data-bind="emoji" value="${esc(d.emoji || '')}" maxlength="4"></div>
+      </div>
+      <div class="field">
+        <label>الأحجام والأسعار</label>
+        <div style="display:grid;gap:8px">
+          ${d.sizes.map((s, i) => `<div style="display:flex;gap:8px;align-items:center">
+            <input data-bind="sizeName" data-i="${i}" value="${esc(s.name)}" placeholder="الحجم" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:10px">
+            <input data-bind="sizePrice" data-i="${i}" value="${s.price}" inputmode="decimal" style="width:110px;padding:10px;border:1.5px solid var(--line);border-radius:10px">
+            <button class="btn btn-sm btn-danger" data-act="delSize" data-i="${i}">✕</button>
+          </div>`).join('')}
+        </div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-act="addSize">+ إضافة حجم</button>
+      </div>
+      <div class="field">
+        <label>مجموعات الإضافات</label>
+        <div style="display:grid;gap:6px">
+          ${DB.mods.map(g => `<label class="opt" style="border:0;padding:6px 0">
+            <input type="checkbox" ${(d.mods || []).includes(g.id) ? 'checked' : ''} data-act="toggleProdMod" data-g="${g.id}">
+            <span>${esc(g.name)}</span><span class="op">${g.options.length} اختيار</span>
+          </label>`).join('')}
+        </div>
+      </div>
+      <label class="opt" style="border:0"><input type="checkbox" ${d.active ? 'checked' : ''} data-act="toggleActive"><span>ظاهر في الكاشير</span></label>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" data-act="closeSheet">إلغاء</button>
+      <button class="btn btn-primary" data-act="saveProduct">حفظ الصنف</button>
+    </div>`);
+}
+
+/* ---------------- REPORTS ---------------- */
+function viewReports() {
+  const today = DB.orders.filter(o => todayKey(new Date(o.createdAt)) === todayKey());
+  const live = today.filter(o => o.status !== 'cancelled');
+  const paid = live.filter(o => o.paid);
+  const sales = paid.reduce((s, o) => s + o.total, 0);
+  const openOrders = live.filter(o => !o.paid);
+  const avg = paid.length ? sales / paid.length : 0;
+
+  const byProduct = {};
+  paid.forEach(o => o.items.forEach(i => {
+    const k = i.name;
+    byProduct[k] = byProduct[k] || { qty: 0, rev: 0 };
+    byProduct[k].qty += i.qty;
+    byProduct[k].rev += i.unitPrice * i.qty;
+  }));
+  const top = Object.entries(byProduct).sort((a, b) => b[1].qty - a[1].qty).slice(0, 6);
+  const maxQty = top.length ? top[0][1].qty : 1;
+
+  const byType = {};
+  Object.keys(TYPES).forEach(k => byType[k] = { n: 0, total: 0 });
+  live.forEach(o => { byType[o.type].n++; byType[o.type].total += o.total; });
+
+  const byPay = { cash: 0, card: 0, wallet: 0 };
+  paid.forEach(o => { byPay[o.payment || 'cash'] = (byPay[o.payment || 'cash'] || 0) + o.total; });
+
+  const hours = {};
+  paid.forEach(o => { const h = new Date(o.createdAt).getHours(); hours[h] = (hours[h] || 0) + o.total; });
+  const maxHour = Math.max(1, ...Object.values(hours));
+
+  return `
+  <div class="topbar"><div><h2>تقرير اليوم</h2><div class="sub">${dateStr(Date.now())} · ${esc(DB.settings.branch)}</div></div>
+    <div class="right"><button class="btn btn-ghost" data-act="go" data-route="orders">كل الطلبات</button></div></div>
+
+  <div class="stats">
+    <div class="stat hl"><div class="lab">💰 إجمالي المبيعات</div><div class="val num">${money(sales)}</div></div>
+    <div class="stat"><div class="lab">🧾 عدد الطلبات</div><div class="val num">${live.length} <small>طلب</small></div></div>
+    <div class="stat"><div class="lab">📈 متوسط الفاتورة</div><div class="val num">${money(avg)}</div></div>
+    <div class="stat"><div class="lab">⏳ طلبات مفتوحة</div><div class="val num">${openOrders.length} <small>بمبلغ ${money(openOrders.reduce((s, o) => s + o.total, 0))}</small></div></div>
+  </div>
+
+  <div class="rep-grid">
+    <div class="card pad">
+      <h3 style="font-size:16px;margin-bottom:12px">الأكثر مبيعًا</h3>
+      ${top.length ? top.map(([name, v]) => `
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px">
+            <b>${esc(name)}</b><span class="num" style="color:#64748b">${v.qty} × · ${money(v.rev)}</span>
+          </div>
+          <div class="bar"><i style="width:${Math.round(v.qty / maxQty * 100)}%"></i></div>
+        </div>`).join('') : `<div class="empty" style="padding:20px">مفيش مبيعات النهارده</div>`}
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="card pad">
+        <h3 style="font-size:16px;margin-bottom:12px">حسب نوع الطلب</h3>
+        ${Object.entries(byType).map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;border-bottom:1px dashed #f1f5f9">
+          <span>${TYPES[k]}</span><span class="num" style="color:#64748b">${v.n} طلب · ${money(v.total)}</span></div>`).join('')}
+      </div>
+      <div class="card pad">
+        <h3 style="font-size:16px;margin-bottom:12px">طرق الدفع</h3>
+        ${[['cash', 'كاش'], ['card', 'كارت'], ['wallet', 'محفظة']].map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;border-bottom:1px dashed #f1f5f9">
+          <span>${v}</span><span class="num" style="color:#64748b">${money(byPay[k] || 0)}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:14px">
+    <h3 style="font-size:16px;margin-bottom:12px">المبيعات بالساعة</h3>
+    <div style="display:flex;gap:8px;align-items:flex-end;height:120px">
+      ${Object.keys(hours).sort((a, b) => a - b).map(h => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="width:100%;background:linear-gradient(180deg,#6366f1,#4338ca);border-radius:8px 8px 3px 3px;height:${Math.max(6, Math.round(hours[h] / maxHour * 96))}px"></div>
+          <span class="num" style="font-size:11px;color:#64748b">${h}:00</span>
+        </div>`).join('') || '<div class="empty" style="padding:10px">لا يوجد</div>'}
+    </div>
+  </div>`;
+}
+
+/* ---------------- SETTINGS ---------------- */
+function viewSettings() {
+  const s = DB.settings;
+  return `
+  <div class="topbar"><div><h2>الإعدادات</h2><div class="sub">بيانات المطعم والضرائب والأدوار</div></div></div>
+  <div class="set-grid">
+    <div class="card pad">
+      <h3 style="font-size:16px;margin-bottom:14px">بيانات المطعم</h3>
+      <div class="field" style="margin-bottom:12px"><label>اسم المطعم</label><input id="setName" value="${esc(s.restaurant)}"></div>
+      <div class="field" style="margin-bottom:12px"><label>الفرع</label><input id="setBranch" value="${esc(s.branch)}"></div>
+      <div class="field" style="margin-bottom:12px"><label>تليفون</label><input id="setPhone" value="${esc(s.phone)}"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="field"><label>ضريبة %</label><input id="setVat" inputmode="decimal" value="${s.vat}"></div>
+        <div class="field"><label>خدمة %</label><input id="setService" inputmode="decimal" value="${s.service}"></div>
+        <div class="field"><label>العملة</label><input id="setCurrency" value="${esc(s.currency)}"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px" data-act="saveSettings">حفظ الإعدادات</button>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="card pad">
+        <h3 style="font-size:16px;margin-bottom:12px">الأدوار والصلاحيات</h3>
+        ${DB.users.map(u => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #f1f5f9">
+          <span style="width:34px;height:34px;border-radius:10px;background:#eef2ff;display:grid;place-items:center">${u.role === 'owner' ? '👑' : u.role === 'manager' ? '📋' : u.role === 'cashier' ? '🧾' : '👨‍🍳'}</span>
+          <div><b style="font-size:14px">${esc(u.name)}</b><div style="font-size:12px;color:#64748b">${ROLES[u.role]}</div></div>
+          <span class="tag" style="margin-inline-start:auto">${u.role === 'owner' ? 'كل الشاشات' : u.role === 'manager' ? 'كل الشاشات ما عدا الإعدادات' : u.role === 'cashier' ? 'كاشير وطلبات ومطبخ' : 'المطبخ فقط'}</span>
+        </div>`).join('')}
+      </div>
+      <div class="card pad">
+        <h3 style="font-size:16px;margin-bottom:10px">النسخة التجريبية</h3>
+        <p style="font-size:13.5px;color:#64748b;margin:0 0 12px">البيانات محفوظة على الجهاز نفسه (متصفحك). لو عايز ترجّع البيانات التجريبية زي الأول اضغط الزر.</p>
+        <button class="btn btn-danger" data-act="resetDemo">إرجاع البيانات التجريبية</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+Object.assign(ACT, {
+  menuTab(d) { state.menuTab = d.t; render(); },
+  editProduct(d) { openProductEdit(d.id || ''); },
+  addSize() { collectDraft(); state.tmp.draft.sizes.push({ name: '', price: 0 }); renderProductEdit(); },
+  delSize(d) {
+    collectDraft();
+    const i = +d.i;
+    if (state.tmp.draft.sizes.length <= 1) { toast('لازم حجم واحد على الأقل'); return; }
+    state.tmp.draft.sizes.splice(i, 1);
+    renderProductEdit();
+  },
+  toggleProdMod(d, el) {
+    collectDraft();
+    const arr = state.tmp.draft.mods || [];
+    if (el.checked) { if (!arr.includes(d.g)) arr.push(d.g); }
+    else state.tmp.draft.mods = arr.filter(x => x !== d.g);
+  },
+  toggleActive(d, el) { state.tmp.draft.active = el.checked; },
+  saveProduct() {
+    collectDraft();
+    const d = state.tmp.draft;
+    if (!d.name.trim()) { toast('اكتب اسم الصنف'); return; }
+    const sizes = (d.sizes || []).filter(s => String(s.name).trim());
+    if (!sizes.length) { toast('ضيف حجم واحد على الأقل'); return; }
+    const clean = {
+      id: d.id || uid('p'), cat: d.cat, name: d.name.trim(), emoji: d.emoji || '🍽️',
+      price: Number(sizes[0].price) || 0,
+      sizes: sizes.map(s => ({ name: s.name.trim(), price: Number(s.price) || 0 })),
+      mods: d.mods || [], active: !!d.active
+    };
+    if (d.id) {
+      const i = DB.products.findIndex(x => x.id === d.id);
+      DB.products[i] = clean;
+    } else DB.products.push(clean);
+    persist();
+    closeSheet();
+    toast('تم حفظ الصنف');
+    render();
+  },
+  delProduct(d) {
+    const p = DB.products.find(x => x.id === d.id);
+    if (!p) return;
+    DB.products = DB.products.filter(x => x.id !== d.id);
+    persist();
+    toast('تم حذف ' + p.name);
+    render();
+  },
+  addCat() {
+    const el = document.getElementById('newCat');
+    const name = el ? el.value.trim() : '';
+    if (!name) { toast('اكتب اسم القسم'); return; }
+    DB.categories.push({ id: uid('c'), name, icon: '📁' });
+    persist();
+    render();
+    toast('تمت إضافة القسم');
+  },
+  delCat(d) {
+    const used = DB.products.filter(p => p.cat === d.id).length;
+    if (used) { toast(`القسم فيه ${used} صنف، انقلهم الأول`); return; }
+    DB.categories = DB.categories.filter(c => c.id !== d.id);
+    persist();
+    render();
+  },
+  addMod() {
+    const name = prompt('اسم مجموعة الإضافات');
+    if (!name) return;
+    DB.mods.push({ id: uid('g'), name: name.trim(), min: 0, max: 3, options: [] });
+    persist();
+    render();
+  },
+  delMod(d) {
+    DB.mods = DB.mods.filter(g => g.id !== d.id);
+    DB.products.forEach(p => { p.mods = (p.mods || []).filter(x => x !== d.id); });
+    persist();
+    render();
+  },
+  saveSettings() {
+    const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    DB.settings.restaurant = g('setName') || DB.settings.restaurant;
+    DB.settings.branch = g('setBranch');
+    DB.settings.phone = g('setPhone');
+    DB.settings.vat = Number(g('setVat')) || 0;
+    DB.settings.service = Number(g('setService')) || 0;
+    DB.settings.currency = g('setCurrency') || 'ج.م';
+    persist();
+    toast('تم حفظ الإعدادات');
+    render();
+  },
+  resetDemo() {
+    DB = resetDB();
+    toast('رجعت البيانات التجريبية');
+    render();
+  }
+});
+
+function collectDraft() {
+  const d = state.tmp && state.tmp.draft;
+  if (!d) return;
+  document.querySelectorAll('[data-bind]').forEach(el => {
+    const b = el.dataset.bind;
+    if (b === 'sizeName') d.sizes[+el.dataset.i].name = el.value;
+    else if (b === 'sizePrice') d.sizes[+el.dataset.i].price = el.value;
+    else d[b] = el.value;
+  });
+}
+
+/* ---------------- boot ---------------- */
+DB = loadDB();
+try {
+  const saved = localStorage.getItem('mizan_user');
+  const u = saved ? DB.users.find(x => x.id === saved) : null;
+  if (u) { state.user = u; state.route = firstRoute(); }
+} catch (e) {}
+render();
+
+</script>
+</body>
+</html>
